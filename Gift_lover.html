@@ -1,0 +1,2616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIFT LOVER | 프리미엄 선물 큐레이션 커머스</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        'kream-red': '#EF6253',
+                        'kream-green': '#41B979',
+                        'kakao-yellow': '#FEE500',
+                        'naver-green': '#03C75A',
+                        'brand-black': '#222222'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #222222; background-color: #FFFFFF; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .tab-active { border-bottom: 2px solid #222222; font-weight: 800; color: #222222; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { animation: fadeUp 0.22s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-white text-brand-black antialiased selection:bg-black selection:text-white">
+
+    <!-- 최상단 공지 배너 -->
+    <div id="topPromoBanner" class="bg-brand-black text-white text-[11px] sm:text-xs py-2 px-4 text-center font-medium tracking-tight">
+        🎁 신규 가입 시 즉시 사용 <span class="font-black text-kakao-yellow">5,000원 쿠폰</span> + <span class="font-black text-kream-green">3,000P 적립금</span> &amp; 정회원 전 상품 무료배송!
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 상단 헤더 & 내비게이션 -->
+    <!-- ========================================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200">
+        <!-- 1. 유틸리티 바 (고객센터는 하단 푸터로 일원화, 로그인/회원가입 버튼 분리 배치) -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-2 flex items-center justify-end gap-3.5 text-[11px] text-neutral-500">
+            <button type="button" onclick="switchTab('mypage')" class="hover:text-black transition">마이페이지</button>
+            <button type="button" onclick="switchTab('mypage'); switchMypageSubTab('wishlist')" class="hover:text-black transition">관심 <span id="headerWishCount" class="font-black text-black">2</span></button>
+            <span class="text-neutral-200">|</span>
+            <div id="headerAuthArea" class="flex items-center gap-2.5">
+                <button type="button" onclick="openAuthModal('login')" class="font-bold text-neutral-700 hover:text-black transition">로그인</button>
+                <button type="button" onclick="openAuthModal('signup')" class="px-2.5 py-0.5 rounded-full bg-black text-white font-black hover:bg-neutral-800 transition">회원가입</button>
+            </div>
+        </div>
+
+        <!-- 2. 메인 헤더 -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3 sm:gap-5">
+            <div class="flex items-center gap-3 shrink-0">
+                <button type="button" onclick="toggleAllMenuDrawer()" class="p-2 -ml-2 rounded-xl hover:bg-neutral-100 transition" aria-label="전체 메뉴">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <a href="javascript:void(0)" onclick="switchTab('recommend')" class="text-xl sm:text-2xl font-black tracking-tighter italic">GIFT LOVER</a>
+            </div>
+
+            <!-- 중앙 통합 검색바 -->
+            <div class="hidden sm:flex flex-1 max-w-md relative">
+                <input type="text" id="headerSearchInput" oninput="handleHeaderSearch(this.value)" placeholder="브랜드(탬버린즈, 마샬, 이솝), 선물명, 모델코드 검색" class="w-full h-9 pl-4 pr-9 rounded-full bg-neutral-100 text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-black transition">
+                <button type="button" onclick="openSearchModal()" class="absolute right-2.5 top-2 text-neutral-500 hover:text-black" aria-label="검색">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                </button>
+            </div>
+
+            <!-- 우측 메인 메뉴 + 최근본상품 + 장바구니 -->
+            <div class="flex items-center gap-2 sm:gap-5 shrink-0">
+                <nav class="hidden lg:flex items-center gap-6 text-sm">
+                    <button type="button" id="topNav-HOME" onclick="switchTab('recommend')" class="text-black font-black transition">HOME</button>
+                    <button type="button" id="topNav-STYLE" onclick="switchTab('style')" class="text-neutral-500 hover:text-black transition">STYLE</button>
+                    <button type="button" id="topNav-SHOP" onclick="switchTab('shop')" class="text-neutral-500 hover:text-black transition">SHOP</button>
+                    <button type="button" id="topNav-MY" onclick="switchTab('mypage')" class="text-neutral-500 hover:text-black transition">MY</button>
+                </nav>
+
+                <div class="flex items-center gap-1.5 sm:gap-2 relative">
+                    <button type="button" onclick="openSearchModal()" class="sm:hidden p-2 rounded-xl hover:bg-neutral-100 transition" aria-label="검색">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                    </button>
+
+                    <!-- 최근 본 상품 버튼 & 팝오버 -->
+                    <div class="relative">
+                        <button type="button" id="headerRecentBtn" onclick="toggleRecentViewedPopover()" class="relative p-2 rounded-xl hover:bg-neutral-100 transition flex items-center gap-1" aria-label="최근 본 상품">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
+                            <span id="recentCountBadge" class="bg-neutral-800 text-white text-[10px] font-black min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">0</span>
+                        </button>
+                        <div id="recentViewedPopover" class="hidden absolute right-0 top-11 w-72 bg-white border border-neutral-200 rounded-2xl shadow-2xl p-3.5 space-y-2.5 z-50 animate-fade-up">
+                            <div class="flex items-center justify-between px-1 border-b border-neutral-100 pb-2">
+                                <span class="text-xs font-black">🕒 최근 본 상품 (<span id="recentPopoverCount">0</span>)</span>
+                                <button type="button" onclick="clearRecentViewed()" class="text-[11px] text-neutral-400 hover:text-black font-bold">전체삭제</button>
+                            </div>
+                            <div id="recentViewedList" class="max-h-64 overflow-y-auto space-y-1.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- 장바구니 아이콘 -->
+                    <button type="button" onclick="toggleCartDrawer()" class="relative p-2 rounded-xl hover:bg-neutral-100 transition" aria-label="장바구니">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1 13H5L6 7Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+                        <span id="cartBadge" class="hidden absolute top-1 right-1 bg-kream-red text-white text-[10px] font-black min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 서브 카테고리 탭 -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-6 overflow-x-auto no-scrollbar text-xs sm:text-sm border-t border-neutral-100">
+            <button type="button" id="tab-recommend" onclick="switchTab('recommend')" class="py-3 whitespace-nowrap tab-active">추천</button>
+            <button type="button" id="tab-best" onclick="switchTab('best')" class="py-3 whitespace-nowrap text-neutral-500 font-medium hover:text-black">랭킹</button>
+            <button type="button" id="tab-fast" onclick="switchTab('fast')" class="py-3 whitespace-nowrap text-neutral-500 font-medium hover:text-black">⚡ 빠른배송</button>
+            <button type="button" id="tab-luxury" onclick="switchTab('luxury')" class="py-3 whitespace-nowrap text-neutral-500 font-medium hover:text-black">럭셔리</button>
+            <button type="button" id="tab-event" onclick="switchTab('event')" class="py-3 whitespace-nowrap text-neutral-500 font-medium hover:text-black">무료체험단 0원</button>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- 메인 콘텐츠 영역 -->
+    <!-- ========================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pb-28">
+
+        <!-- 1. 추천 (홈) 뷰 -->
+        <section id="view-recommend" class="space-y-10 pt-5">
+            <!-- 히어로 배너 (모든 슬라이드 고정 높이 통일) -->
+            <div class="relative rounded-3xl bg-neutral-900 text-white overflow-hidden grid grid-cols-1 md:grid-cols-2 h-[440px] md:h-[340px]">
+                <div class="p-6 sm:p-10 flex flex-col justify-between z-10 h-full overflow-hidden">
+                    <div class="space-y-2.5">
+                        <span id="heroSlideBadge" class="inline-block bg-white/15 text-kakao-yellow text-[10px] font-black px-3 py-1 rounded-full tracking-wider">BEST GIFT CURATION</span>
+                        <h1 id="heroSlideTitle" class="text-xl sm:text-2xl lg:text-[28px] font-black leading-snug tracking-tight">카카오·올리브영·무신사 인기템<br>실패 없는 베스트 뷰티 &amp; 향수</h1>
+                        <p id="heroSlideDesc" class="text-xs sm:text-sm text-neutral-300 leading-relaxed line-clamp-2">탬버린즈·이솝 핸드크림부터 조 말론·디올 기프트 패키지까지 시그니처 포장 &amp; 무료 메시지 카드 동봉</p>
+                    </div>
+                    <div class="flex items-center gap-3 pt-3">
+                        <button type="button" onclick="applyHeroPreset()" class="bg-white text-black text-xs font-black px-5 py-3 rounded-xl hover:bg-neutral-200 transition">큐레이션 보러가기 →</button>
+                        <div class="flex items-center gap-1.5 ml-auto">
+                            <span id="heroSlideCounter" class="text-[11px] font-bold text-neutral-400 mr-1.5">1 / 3</span>
+                            <button type="button" onclick="prevHeroSlide()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs font-black">‹</button>
+                            <button type="button" onclick="nextHeroSlide()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs font-black">›</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative h-44 md:h-full bg-neutral-800 overflow-hidden">
+                    <img id="heroSlideImg" src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=900&q=80" onerror="handleImgFallback(this)" alt="메인 기획전" class="w-full h-full object-cover object-center opacity-95 transition-all duration-300">
+                </div>
+            </div>
+
+            <!-- 퀵 기프트 아이콘 -->
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-3 text-center">
+                <button type="button" onclick="quickFilterCategory('뷰티·향수')" class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-neutral-50 transition"><span class="w-12 h-12 rounded-2xl bg-pink-50 flex items-center justify-center text-xl">🧴</span><span class="text-[11px] font-bold">뷰티·향수</span></button>
+                <button type="button" onclick="quickFilterCategory('테크·소형가전')" class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-neutral-50 transition"><span class="w-12 h-12 rounded-2xl bg-neutral-100 flex items-center justify-center text-xl">🎧</span><span class="text-[11px] font-bold">테크·오디오</span></button>
+                <button type="button" onclick="quickFilterCategory('패션·방한')" class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-neutral-50 transition"><span class="w-12 h-12 rounded-2xl bg-neutral-100 flex items-center justify-center text-xl">💍</span><span class="text-[11px] font-bold">패션·주얼리</span></button>
+                <button type="button" onclick="quickFilterCategory('리빙·홈데코')" class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-neutral-50 transition"><span class="w-12 h-12 rounded-2xl bg-neutral-100 flex items-center justify-center text-xl">🕯️</span><span class="text-[11px] font-bold">리빙·홈카페</span></button>
+                <button type="button" onclick="quickFilterCategory('푸드·디저트')" class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-neutral-50 transition"><span class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-xl">🍵</span><span class="text-[11px] font-bold">티·디저트</span></button>
+                <button type="button" onclick="quickFilterCategory('시즌·무드등')" class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-neutral-50 transition"><span class="w-12 h-12 rounded-2xl bg-yellow-50 flex items-center justify-center text-xl">🎄</span><span class="text-[11px] font-bold">시즌·무드등</span></button>
+                <button type="button" onclick="quickFilterRecipient('연인')" class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-neutral-50 transition"><span class="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center text-xl">💝</span><span class="text-[11px] font-bold">연인선물</span></button>
+                <button type="button" onclick="quickFilterRecipient('부모님')" class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-neutral-50 transition"><span class="w-12 h-12 rounded-2xl bg-orange-50 flex items-center justify-center text-xl">💐</span><span class="text-[11px] font-bold">부모님효도</span></button>
+                <button type="button" onclick="quickFilterRecipient('친구·동료')" class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-neutral-50 transition"><span class="w-12 h-12 rounded-2xl bg-sky-50 flex items-center justify-center text-xl">🎉</span><span class="text-[11px] font-bold">친구·집들이</span></button>
+                <button type="button" onclick="openBenefitModal('roulette')" class="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-neutral-50 transition"><span class="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-xl">🎡</span><span class="text-[11px] font-bold">포인트룰렛</span></button>
+            </div>
+
+            <!-- 스마트 기프트 파인더 -->
+            <div class="bg-neutral-50 border border-neutral-200 rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-black">🎯 스마트 기프트 파인더</h2>
+                        <p class="text-xs text-neutral-500">받는 분과 예산만 선택하면 인기 베스트 선물을 바로 추천해 드립니다</p>
+                    </div>
+                    <button type="button" onclick="resetGiftFilters()" class="text-xs font-bold text-neutral-500 hover:text-black underline">필터 초기화</button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <select id="filterRecipient" onchange="renderProducts()" class="bg-white border border-neutral-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-black">
+                        <option value="전체">받는 분: 전체</option>
+                        <option value="연인">연인</option>
+                        <option value="부모님">부모님</option>
+                        <option value="친구·동료">친구·동료·단체</option>
+                    </select>
+                    <select id="filterCategory" onchange="renderProducts()" class="bg-white border border-neutral-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-black">
+                        <option value="전체">카테고리: 전체</option>
+                        <option value="뷰티·향수">뷰티·향수</option>
+                        <option value="테크·소형가전">테크·소형가전</option>
+                        <option value="패션·방한">패션·방한·주얼리</option>
+                        <option value="리빙·홈데코">리빙·홈데코</option>
+                        <option value="시즌·무드등">시즌·무드등</option>
+                        <option value="푸드·디저트">푸드·티·건강식품</option>
+                    </select>
+                    <select id="filterBudget" onchange="renderProducts()" class="bg-white border border-neutral-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-black">
+                        <option value="전체">예산대: 전체</option>
+                        <option value="5천원이하">5천원 이하</option>
+                        <option value="5천-2만원">5천원 ~ 2만원</option>
+                        <option value="2-5만원">2만원 ~ 5만원</option>
+                        <option value="5만원이상">5만원 이상</option>
+                    </select>
+                    <select id="filterSort" onchange="renderProducts()" class="bg-white border border-neutral-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-black">
+                        <option value="popular">정렬: 인기순</option>
+                        <option value="reviews">정렬: 후기 많은순</option>
+                        <option value="discount">정렬: 할인율순</option>
+                        <option value="priceAsc">정렬: 낮은 가격순</option>
+                        <option value="priceDesc">정렬: 높은 가격순</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 상품 카탈로그 그리드 -->
+            <div id="catalogSection" class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-black tracking-tight">Just Dropped · 실시간 인기 기프트 컬렉션</h3>
+                        <p class="text-xs text-neutral-500">권장소비자가 대비 최대 68% 특가 및 시그니처 선물 포장 지원</p>
+                    </div>
+                    <span id="productCountLabel" class="text-xs font-bold text-neutral-500">총 44개 상품</span>
+                </div>
+                <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8"></div>
+            </div>
+        </section>
+
+        <!-- 2. 랭킹 뷰 -->
+        <section id="view-best" class="hidden pt-6 space-y-5">
+            <div>
+                <h2 class="text-xl font-black">🏆 실시간 선물 랭킹 TOP 44</h2>
+                <p class="text-xs text-neutral-500">관심 저장 및 실제 선물 발송 데이터를 기반으로 집계된 인기 순위입니다</p>
+            </div>
+            <div id="bestProductGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8"></div>
+        </section>
+
+        <!-- 3. 빠른배송 뷰 -->
+        <section id="view-fast" class="hidden pt-6 space-y-5">
+            <div>
+                <h2 class="text-xl font-black">⚡ 오늘출발 · 빠른배송 기프트</h2>
+                <p class="text-xs text-neutral-500">오후 3시 이전 결제 시 당일 출고되어 내일 바로 받아보실 수 있습니다</p>
+            </div>
+            <div id="fastProductGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8"></div>
+        </section>
+
+        <!-- 4. 럭셔리 뷰 -->
+        <section id="view-luxury" class="hidden pt-6 space-y-5">
+            <div>
+                <h2 class="text-xl font-black">💎 럭셔리 · 프리미엄 기프트 부티크</h2>
+                <p class="text-xs text-neutral-500">니치 퍼퓸·하이엔드 오디오·주얼리·에스프레소 머신 등 특별한 날을 위한 프리미엄 선물관</p>
+            </div>
+            <div id="luxuryProductGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8"></div>
+        </section>
+
+        <!-- 5. 무료체험단 0원 뷰 -->
+        <section id="view-event" class="hidden pt-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-black">🎁 0원 무료 체험단 &amp; 샘플링</h2>
+                    <p class="text-xs text-neutral-500">정회원 누구나 0원으로 응모하고 인기 브랜드 본품 선물을 먼저 경험해 보세요</p>
+                </div>
+                <button type="button" onclick="switchTab('mypage'); switchMypageSubTab('trials')" class="px-4 py-2.5 rounded-xl border border-neutral-300 text-xs font-black hover:bg-neutral-50">
+                    📋 내 응모내역 확인 (<span id="eventMyTrialCount">0</span>건)
+                </button>
+            </div>
+            <div id="trialCampaignGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- 6. STYLE 선물 후기 뷰 -->
+        <section id="view-style" class="hidden pt-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-black">📸 STYLE · 리얼 선물 인증샷 &amp; 베스트 리뷰</h2>
+                    <p class="text-xs text-neutral-500">실제 구매 고객들의 선물 포장 퀄리티와 언박싱 후기를 확인하고 좋아요를 눌러보세요</p>
+                </div>
+                <button type="button" onclick="switchTab('mypage'); switchMypageSubTab('reviews')" class="bg-black text-white text-xs font-black px-4 py-2.5 rounded-xl">+ 후기 작성 (+2,000P)</button>
+            </div>
+            <div id="styleReviewGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- 7. SHOP 브랜드관 뷰 -->
+        <section id="view-shop" class="hidden pt-6 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black">🏬 공식 입점 브랜드관</h2>
+                    <p class="text-xs text-neutral-500">브랜드명 또는 모델코드를 검색하거나 카테고리별로 전체 선물 라인업을 탐색하세요</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative flex-1 sm:w-64">
+                        <input type="text" id="shopBrandSearchInput" oninput="renderShop()" placeholder="브랜드명·상품명 검색" class="w-full h-9 pl-3.5 pr-8 rounded-xl border border-neutral-200 text-xs font-bold focus:border-black outline-none">
+                        <span class="absolute right-3 top-2 text-xs text-neutral-400">🔍</span>
+                    </div>
+                    <select id="shopCategorySelect" onchange="renderShop()" class="h-9 rounded-xl border border-neutral-200 px-3 text-xs font-bold bg-white outline-none focus:border-black">
+                        <option value="전체">카테고리: 전체</option>
+                        <option value="뷰티·향수">뷰티·향수</option>
+                        <option value="테크·소형가전">테크·소형가전</option>
+                        <option value="패션·방한">패션·방한·주얼리</option>
+                        <option value="리빙·홈데코">리빙·홈데코</option>
+                        <option value="시즌·무드등">시즌·무드등</option>
+                        <option value="푸드·디저트">푸드·티·건강식품</option>
+                    </select>
+                </div>
+            </div>
+            <div id="shopBrandChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+            <div id="shopProductGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8"></div>
+        </section>
+
+        <!-- 8. 마이페이지 뷰 -->
+        <section id="view-mypage" class="hidden pt-6 space-y-6">
+            <div class="bg-neutral-900 text-white rounded-3xl p-6 sm:p-8 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center gap-2">
+                            <span id="myGradeBadge" class="bg-kakao-yellow text-black text-[11px] font-black px-2.5 py-0.5 rounded-md">LV.1 BRONZE (GUEST)</span>
+                            <h2 id="myUserName" class="text-xl font-black">게스트 고객님</h2>
+                        </div>
+                        <p id="myGradeFormulaSummary" class="text-xs text-neutral-300">등급 산정 공식: 온라인 구매 실적 + 최근구매점수 + 결제점수 + (포인트×10)</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openGradeBenefitModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-black px-4 py-2.5 rounded-xl transition">👑 등급별 혜택 보기</button>
+                        <button type="button" id="myAuthActionBtn" onclick="openAuthModal('login')" class="bg-white text-black text-xs font-black px-4 py-2.5 rounded-xl hover:bg-neutral-200 transition">로그인 / 회원가입</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white/10 rounded-2xl p-4 text-center">
+                    <div>
+                        <div class="text-[11px] text-neutral-300">보유 적립금</div>
+                        <div id="myPointsDisplay" class="text-base sm:text-lg font-black mt-0.5">0P</div>
+                    </div>
+                    <div class="border-l border-white/15">
+                        <div class="text-[11px] text-neutral-300">보유 쿠폰</div>
+                        <div id="myCouponsDisplay" class="text-base sm:text-lg font-black mt-0.5">0장</div>
+                    </div>
+                    <div class="border-l border-white/15">
+                        <div class="text-[11px] text-neutral-300">관심상품 / 주문</div>
+                        <div id="myWishOrderDisplay" class="text-base sm:text-lg font-black mt-0.5">2개 / 1건</div>
+                    </div>
+                    <div class="border-l border-white/15">
+                        <div class="text-[11px] text-neutral-300">멤버십 등급점수</div>
+                        <div id="myGradeScoreDisplay" class="text-base sm:text-lg font-black text-kakao-yellow mt-0.5">0점</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 마이페이지 서브 탭 (친구초대·추천인 포함) -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <button type="button" id="mySubBtn-orders" onclick="switchMypageSubTab('orders')" class="px-4 py-2 rounded-xl text-xs font-black bg-black text-white whitespace-nowrap">주문/배송 내역</button>
+                <button type="button" id="mySubBtn-referral" onclick="switchMypageSubTab('referral')" class="px-4 py-2 rounded-xl text-xs font-bold bg-neutral-100 text-neutral-600 whitespace-nowrap">🎁 친구초대 · 추천인</button>
+                <button type="button" id="mySubBtn-wishlist" onclick="switchMypageSubTab('wishlist')" class="px-4 py-2 rounded-xl text-xs font-bold bg-neutral-100 text-neutral-600 whitespace-nowrap">관심상품</button>
+                <button type="button" id="mySubBtn-recent" onclick="switchMypageSubTab('recent')" class="px-4 py-2 rounded-xl text-xs font-bold bg-neutral-100 text-neutral-600 whitespace-nowrap">최근 본 상품</button>
+                <button type="button" id="mySubBtn-inquiries" onclick="switchMypageSubTab('inquiries')" class="px-4 py-2 rounded-xl text-xs font-bold bg-neutral-100 text-neutral-600 whitespace-nowrap">1:1 문의 내역</button>
+                <button type="button" id="mySubBtn-trials" onclick="switchMypageSubTab('trials')" class="px-4 py-2 rounded-xl text-xs font-bold bg-neutral-100 text-neutral-600 whitespace-nowrap">체험단 신청 내역</button>
+                <button type="button" id="mySubBtn-reviews" onclick="switchMypageSubTab('reviews')" class="px-4 py-2 rounded-xl text-xs font-bold bg-neutral-100 text-neutral-600 whitespace-nowrap">후기 작성 (+2,000P)</button>
+            </div>
+            <div id="mypageSubContent" class="space-y-3"></div>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 하단 3단 슬림 화이트 푸터 (고객지원 · 이용안내 · 고객센터 일원화) -->
+    <!-- ========================================== -->
+    <footer class="bg-white border-t border-neutral-200 pb-24 text-xs text-neutral-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="space-y-2">
+                    <div class="text-sm font-black text-black">고객지원</div>
+                    <ul class="space-y-1.5">
+                        <li><button type="button" onclick="openPolicyModal('공지사항', '전 상품 정품 품질 보증 및 시그니처 선물 포장·메시지 카드 서비스가 정상 운영 중입니다.')" class="hover:text-black">공지사항</button></li>
+                        <li><button type="button" onclick="openPolicyModal('자주 묻는 질문 (FAQ)', 'Q. 선물 포장 및 메시지 카드는 무료인가요?\nA. 네, GIFT LOVER의 모든 선물 상품은 기프트 패키지와 메시지 카드가 무료로 제공됩니다.')" class="hover:text-black">자주 묻는 질문 (FAQ)</button></li>
+                        <li><button type="button" onclick="openConciergeModal()" class="hover:text-black font-bold text-black">1:1 문의 접수</button></li>
+                    </ul>
+                </div>
+                <div class="space-y-2">
+                    <div class="text-sm font-black text-black">이용안내</div>
+                    <ul class="space-y-1.5">
+                        <li><button type="button" onclick="openPolicyModal('100% 정품 및 품질 보증', 'GIFT LOVER에서 판매되는 모든 상품은 공식 검수 절차를 거친 정품만을 엄선하여 출고합니다.')" class="hover:text-black">100% 품질 보증 안내</button></li>
+                        <li><button type="button" onclick="openGradeBenefitModal()" class="hover:text-black font-bold text-black">9단계 멤버십 등급 안내</button></li>
+                        <li><button type="button" onclick="openPolicyModal('이용약관 및 개인정보처리방침', '고객님의 개인정보와 선물 수신자 주소 정보는 배송 완료 후 안전하게 암호화 보호됩니다.')" class="hover:text-black">이용약관 · 개인정보처리방침</button></li>
+                    </ul>
+                </div>
+                <div class="bg-neutral-50 border border-neutral-200 rounded-2xl p-5 flex flex-col justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="text-xs font-black text-black">고객센터 1588-7942</div>
+                        <div class="text-[11px] text-neutral-500">운영시간 평일 10:00 - 18:00 (점심 12:30 - 13:30)</div>
+                    </div>
+                    <button type="button" onclick="openConciergeModal()" class="w-full py-2.5 rounded-xl bg-black text-white text-xs font-black hover:bg-neutral-800 transition">1:1 문의하기</button>
+                </div>
+            </div>
+            <div class="border-t border-neutral-100 pt-6 text-[11px] text-neutral-400 space-y-1">
+                <div>주식회사 기프트러버 · 대표이사 백하준 · 사업자등록번호 214-88-09421 · 통신판매업신고 2026-서울강남-04812</div>
+                <div>서울특별시 강남구 압구정로 165 · © 2026 GIFT LOVER Corp. All rights reserved.</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- 모바일 하단 고정 5개 내비게이션 바 -->
+    <!-- ========================================== -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-neutral-200 h-16 grid grid-cols-5">
+        <button type="button" id="bottomTab-recommend" onclick="switchTab('recommend')" class="flex flex-col items-center justify-center gap-1 text-black font-black transition">
+            <span class="text-base">🏠</span><span class="text-[10px]">홈</span>
+        </button>
+        <button type="button" id="bottomTab-best" onclick="switchTab('best')" class="flex flex-col items-center justify-center gap-1 text-neutral-400 font-bold hover:text-black transition">
+            <span class="text-base">🏆</span><span class="text-[10px]">랭킹</span>
+        </button>
+        <button type="button" id="bottomTab-style" onclick="switchTab('style')" class="flex flex-col items-center justify-center gap-1 text-neutral-400 font-bold hover:text-black transition">
+            <span class="text-base">📸</span><span class="text-[10px]">STYLE</span>
+        </button>
+        <button type="button" id="bottomTab-shop" onclick="switchTab('shop')" class="flex flex-col items-center justify-center gap-1 text-neutral-400 font-bold hover:text-black transition">
+            <span class="text-base">🏬</span><span class="text-[10px]">SHOP</span>
+        </button>
+        <button type="button" id="bottomTab-mypage" onclick="switchTab('mypage')" class="flex flex-col items-center justify-center gap-1 text-neutral-400 font-bold hover:text-black transition">
+            <span class="text-base">👤</span><span class="text-[10px]">마이페이지</span>
+        </button>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- 모달 모음 -->
+    <!-- ========================================== -->
+    <!-- 통합 검색 모달 -->
+    <div id="searchModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center pt-14 p-4">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl p-5 space-y-4 animate-fade-up">
+            <div class="flex items-center gap-2 border-b-2 border-black pb-2.5">
+                <input type="text" id="searchInput" oninput="handleSearchInput()" placeholder="브랜드(탬버린즈, 마샬, 이솝), 선물명, 모델코드 검색" class="flex-1 text-sm font-bold outline-none">
+                <button type="button" onclick="closeSearchModal()" class="text-sm font-black px-2">✕</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="quickSearchKeyword('탬버린즈')" class="px-3 py-1 rounded-full bg-neutral-100 text-xs font-bold hover:bg-neutral-200">#탬버린즈</button>
+                <button type="button" onclick="quickSearchKeyword('마샬')" class="px-3 py-1 rounded-full bg-neutral-100 text-xs font-bold hover:bg-neutral-200">#마샬스피커</button>
+                <button type="button" onclick="quickSearchKeyword('이솝')" class="px-3 py-1 rounded-full bg-neutral-100 text-xs font-bold hover:bg-neutral-200">#이솝핸드크림</button>
+                <button type="button" onclick="quickSearchKeyword('조말론')" class="px-3 py-1 rounded-full bg-neutral-100 text-xs font-bold hover:bg-neutral-200">#조말론</button>
+                <button type="button" onclick="quickSearchKeyword('발뮤다')" class="px-3 py-1 rounded-full bg-neutral-100 text-xs font-bold hover:bg-neutral-200">#발뮤다</button>
+                <button type="button" onclick="quickSearchKeyword('오설록')" class="px-3 py-1 rounded-full bg-neutral-100 text-xs font-bold hover:bg-neutral-200">#오설록티세트</button>
+                <button type="button" onclick="quickSearchKeyword('무드등')" class="px-3 py-1 rounded-full bg-neutral-100 text-xs font-bold hover:bg-neutral-200">#무드등</button>
+                <button type="button" onclick="quickSearchKeyword('커플링')" class="px-3 py-1 rounded-full bg-neutral-100 text-xs font-bold hover:bg-neutral-200">#커플링</button>
+            </div>
+            <div id="searchResultsList" class="max-h-80 overflow-y-auto space-y-1"></div>
+        </div>
+    </div>
+
+    <!-- 상품 상세 모달 -->
+    <div id="productDetailModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto animate-fade-up">
+            <button type="button" onclick="closeProductDetail()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-neutral-100 hover:bg-neutral-200 font-black text-sm">✕</button>
+            <div id="productDetailBody"></div>
+        </div>
+    </div>
+
+    <!-- 장바구니 드로어 -->
+    <div id="cartDrawer" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-end">
+        <div class="bg-white w-full max-w-md h-full flex flex-col justify-between p-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-neutral-200 pb-4">
+                <h3 class="text-base font-black">🛍️ 선물 장바구니</h3>
+                <button type="button" onclick="toggleCartDrawer()" class="font-black text-base">✕</button>
+            </div>
+            <div id="cartGuestNotice" class="mt-3 bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 font-bold">
+                💡 비로그인(게스트) 주문 시 배송비 3,000원이 부과됩니다. 로그인 시 전 상품 무료배송!
+            </div>
+            <div id="cartItemsContainer" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+            <div class="border-t border-neutral-200 pt-4 space-y-3 text-xs">
+                <div class="flex justify-between text-neutral-500"><span>배송비</span><span id="cartShippingFeeText" class="font-bold text-black">0원</span></div>
+                <div class="flex justify-between text-base font-black"><span>총 결제 예정금액</span><span id="cartTotalAmountText">0원</span></div>
+                <button type="button" onclick="openCheckoutFromCart()" class="w-full bg-black text-white font-black py-3.5 rounded-2xl hover:bg-neutral-800 transition">선물 포장 및 결제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 전체 메뉴 2단 드로어 -->
+    <div id="allMenuDrawer" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex">
+        <div class="bg-white w-full max-w-sm h-full flex flex-col shadow-2xl">
+            <div class="px-5 py-4 border-b border-neutral-200 flex items-center justify-between">
+                <span class="text-base font-black italic">GIFT LOVER CATEGORY</span>
+                <button type="button" onclick="toggleAllMenuDrawer()" class="font-black text-base">✕</button>
+            </div>
+            <div class="flex-1 grid grid-cols-5 overflow-hidden">
+                <div id="drawerLeftRail" class="col-span-2 bg-neutral-100 overflow-y-auto"></div>
+                <div id="drawerRightPanel" class="col-span-3 p-4 overflow-y-auto space-y-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 주문/결제 모달 (적립금 자동 전액 적용 + AI 감동 메시지 카드 추천) -->
+    <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl p-6 max-h-[92vh] overflow-y-auto space-y-5 animate-fade-up">
+            <div class="flex items-center justify-between border-b border-neutral-200 pb-3">
+                <h3 class="text-base font-black">🎁 선물 주문 및 결제하기</h3>
+                <button type="button" onclick="closeCheckoutModal()" class="font-black text-base">✕</button>
+            </div>
+            <div class="space-y-3.5 text-xs">
+                <div>
+                    <label class="block font-bold text-neutral-500 mb-1">받는 분 성함 / 연락처</label>
+                    <input type="text" value="김민지 / 010-4821-9034" class="w-full border border-neutral-200 rounded-xl px-3.5 py-2.5 font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-neutral-500 mb-1">배송지 주소</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="checkoutAddress" value="서울특별시 강남구 압구정로 165" class="flex-1 border border-neutral-200 rounded-xl px-3.5 py-2.5 font-bold">
+                        <button type="button" onclick="openAddressSearchModal()" class="px-3.5 py-2.5 rounded-xl bg-neutral-900 text-white font-black">주소검색</button>
+                    </div>
+                </div>
+
+                <!-- AI 감동 메시지 카드 추천 -->
+                <div class="border border-rose-200 bg-rose-50/40 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-black text-rose-900">💌 무료 선물 메시지 카드 (<span id="cardCharCount">0</span>/120자)</span>
+                        <button type="button" onclick="toggleMessageHelper()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-black">✨ AI 문구 추천</button>
+                    </div>
+                    <div id="messageHelperPanel" class="hidden bg-white border border-rose-200 rounded-xl p-3 space-y-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="msgTargetSelect" onchange="renderMessageSuggestions()" class="border border-neutral-200 rounded-lg px-2 py-1.5 text-[11px] font-bold">
+                                <option value="연인">대상: 연인</option>
+                                <option value="부모님">대상: 부모님</option>
+                                <option value="친구·동료">대상: 친구·동료</option>
+                                <option value="배우자">대상: 배우자</option>
+                            </select>
+                            <select id="msgToneSelect" onchange="renderMessageSuggestions()" class="border border-neutral-200 rounded-lg px-2 py-1.5 text-[11px] font-bold">
+                                <option value="감동">분위기: 진심·감동</option>
+                                <option value="센스">분위기: 유쾌·센스</option>
+                                <option value="담백">분위기: 정중·담백</option>
+                            </select>
+                        </div>
+                        <div id="msgSuggestionsList" class="space-y-1.5"></div>
+                    </div>
+                    <textarea id="giftCardMessageInput" maxlength="120" oninput="updateCardCharCount()" rows="2" placeholder="동봉할 메시지 카드 문구를 입력하거나 위 추천 버튼을 눌러보세요." class="w-full border border-neutral-200 rounded-xl p-2.5 text-xs bg-white outline-none"></textarea>
+                </div>
+
+                <!-- 결제 방법 선택 UI -->
+                <div class="space-y-2">
+                    <label class="block font-black text-neutral-800">💳 결제 수단 선택</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="selectPaymentMethod('신용/체크카드')" data-pay="신용/체크카드" class="pay-method-btn py-2.5 px-2 rounded-xl border-2 border-black bg-neutral-900 text-white font-black text-[11px]">💳 신용/체크카드</button>
+                        <button type="button" onclick="selectPaymentMethod('카카오페이')" data-pay="카카오페이" class="pay-method-btn py-2.5 px-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 font-bold text-[11px] hover:border-black">💬 카카오페이</button>
+                        <button type="button" onclick="selectPaymentMethod('네이버페이')" data-pay="네이버페이" class="pay-method-btn py-2.5 px-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 font-bold text-[11px] hover:border-black">N 네이버페이</button>
+                        <button type="button" onclick="selectPaymentMethod('토스페이')" data-pay="토스페이" class="pay-method-btn py-2.5 px-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 font-bold text-[11px] hover:border-black">💙 토스페이</button>
+                        <button type="button" onclick="selectPaymentMethod('무통장입금')" data-pay="무통장입금" class="pay-method-btn py-2.5 px-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 font-bold text-[11px] hover:border-black">🏦 무통장입금</button>
+                    </div>
+                    <div id="paymentMethodGuide" class="bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2 text-[11px] text-neutral-600 font-medium">
+                        선택된 결제수단: <strong class="text-black">신용/체크카드</strong> · 전 카드사 2~6개월 무이자 할부 지원
+                    </div>
+                </div>
+
+                <!-- 쿠폰 & 적립금 (보유 적립금 자동 전액 적용 + 원클릭 조절) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-bold text-neutral-500 mb-1">쿠폰 할인</label>
+                        <select id="checkoutCouponSelect" onchange="recalcCheckoutTotal()" class="w-full border border-neutral-200 rounded-xl px-3 py-2.5 font-bold bg-white"></select>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-bold text-neutral-500">적립금 (보유 <span id="checkoutAvailPoints" class="text-black font-black">0</span>P)</label>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="applyAllCheckoutPoints()" class="px-1.5 py-0.5 rounded bg-black text-white text-[10px] font-black">전액사용</button>
+                                <button type="button" onclick="clearCheckoutPoints()" class="px-1.5 py-0.5 rounded bg-neutral-200 text-neutral-700 text-[10px] font-bold">사용안함</button>
+                            </div>
+                        </div>
+                        <input type="number" id="checkoutUsePointsInput" min="0" value="0" oninput="recalcCheckoutTotal()" class="w-full border border-neutral-200 rounded-xl px-3 py-2.5 font-bold focus:border-black outline-none">
+                    </div>
+                </div>
+
+                <div class="bg-neutral-50 rounded-2xl p-4 space-y-1.5">
+                    <div class="flex justify-between"><span>상품 금액</span><span id="checkoutSubtotalText" class="font-bold">0원</span></div>
+                    <div class="flex justify-between text-kream-green"><span>멤버십 등급 + 쿠폰 + 적립금 할인 (<span id="checkoutGradeName">게스트 0%</span>)</span><span id="checkoutGradeDiscountText" class="font-bold">-0원</span></div>
+                    <div class="flex justify-between"><span>배송비</span><span id="checkoutShippingText" class="font-bold">0원</span></div>
+                    <div class="flex justify-between text-base font-black border-t border-neutral-200 pt-2 mt-2"><span>최종 결제금액</span><span id="checkoutFinalTotalText">0원</span></div>
+                </div>
+                <button type="button" onclick="completeCheckout()" class="w-full bg-black text-white font-black py-3.5 rounded-2xl hover:bg-neutral-800 transition">결제 완료하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 주소 검색 모달 -->
+    <div id="addressSearchModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h4 class="text-sm font-black">📍 배송지 주소 선택</h4>
+                <button type="button" onclick="closeAddressSearchModal()" class="font-black">✕</button>
+            </div>
+            <div id="sampleAddressList" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- 100% 당첨 혜택 (룰렛 & 카드게임) 모달 -->
+    <div id="benefitModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl animate-fade-up">
+            <div class="flex items-center justify-between">
+                <h4 class="text-base font-black">🎯 100% 당첨 포인트 혜택</h4>
+                <button type="button" onclick="closeBenefitModal()" class="font-black">✕</button>
+            </div>
+            <div class="grid grid-cols-2 bg-neutral-100 p-1 rounded-xl text-xs font-black">
+                <button type="button" id="benefitTab-roulette" onclick="switchBenefitTab('roulette')" class="py-2 rounded-lg bg-white shadow-2xs">행운 룰렛</button>
+                <button type="button" id="benefitTab-memory" onclick="switchBenefitTab('memory')" class="py-2 rounded-lg text-neutral-500">기프트 짝맞추기</button>
+            </div>
+            <div id="benefitPanel-roulette" class="text-center space-y-4 py-4">
+                <div class="w-32 h-32 mx-auto rounded-full bg-neutral-900 text-kakao-yellow flex items-center justify-center text-3xl font-black shadow-xl">🎡</div>
+                <div id="rouletteResultText" class="text-sm font-black text-kream-green">버튼을 눌러 최대 10,000P에 도전하세요!</div>
+                <button type="button" onclick="spinRoulette()" class="w-full bg-black text-white text-xs font-black py-3.5 rounded-2xl">룰렛 돌리기</button>
+            </div>
+            <div id="benefitPanel-memory" class="hidden space-y-3 py-2">
+                <p class="text-xs text-neutral-500 text-center">같은 선물 아이콘 3쌍을 모두 찾으면 <b>3,000P</b> 즉시 지급!</p>
+                <div id="memoryBoard" class="grid grid-cols-3 gap-2.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 9단계 등급별 혜택보기 모달 -->
+    <div id="gradeBenefitModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 max-h-[88vh] overflow-y-auto space-y-4 shadow-2xl animate-fade-up">
+            <div class="flex items-center justify-between border-b border-neutral-200 pb-3">
+                <div>
+                    <h4 class="text-base font-black">👑 9단계 멤버십 등급별 혜택 안내</h4>
+                    <p class="text-[11px] text-neutral-500">산정기준: 온라인 구매실적 + 최근구매점수 + 결제점수 + (포인트×10)</p>
+                </div>
+                <button type="button" onclick="closeGradeBenefitModal()" class="font-black">✕</button>
+            </div>
+            <div id="gradeBenefitBody" class="space-y-4 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- 로그인 / 회원가입 전환 전체 인증 모달 (추천인 코드 입력란 포함) -->
+    <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl animate-fade-up">
+            <div class="flex items-center justify-between">
+                <h4 class="text-base font-black italic">GIFT LOVER ACCOUNT</h4>
+                <button type="button" onclick="closeAuthModal()" class="font-black">✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 bg-neutral-100 p-1 rounded-xl text-xs font-black">
+                <button type="button" id="authTab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg bg-white text-black shadow-2xs">로그인</button>
+                <button type="button" id="authTab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-neutral-500">회원가입</button>
+            </div>
+
+            <form id="authLoginForm" onsubmit="handleLoginSubmit(event)" class="space-y-2.5 text-xs">
+                <div>
+                    <label class="block font-bold text-neutral-500 mb-1">이메일 또는 아이디</label>
+                    <input type="text" id="loginEmailInput" required placeholder="example@giftlover.co.kr" class="w-full border border-neutral-200 rounded-xl px-3.5 py-2.5 font-bold outline-none focus:border-black">
+                </div>
+                <div>
+                    <label class="block font-bold text-neutral-500 mb-1">비밀번호</label>
+                    <input type="password" id="loginPasswordInput" required placeholder="비밀번호를 입력하세요" class="w-full border border-neutral-200 rounded-xl px-3.5 py-2.5 font-bold outline-none focus:border-black">
+                </div>
+                <button type="submit" class="w-full bg-black text-white font-black py-3 rounded-xl hover:bg-neutral-800 transition">로그인하기</button>
+            </form>
+
+            <form id="authSignupForm" onsubmit="handleSignupSubmit(event)" class="hidden space-y-2.5 text-xs">
+                <div>
+                    <label class="block font-bold text-neutral-500 mb-1">이름 / 닉네임</label>
+                    <input type="text" id="signupNameInput" required placeholder="예: 김서연" class="w-full border border-neutral-200 rounded-xl px-3.5 py-2.5 font-bold outline-none focus:border-black">
+                </div>
+                <div>
+                    <label class="block font-bold text-neutral-500 mb-1">이메일 아이디</label>
+                    <input type="email" id="signupEmailInput" required placeholder="example@giftlover.co.kr" class="w-full border border-neutral-200 rounded-xl px-3.5 py-2.5 font-bold outline-none focus:border-black">
+                </div>
+                <div>
+                    <label class="block font-bold text-neutral-500 mb-1">비밀번호 설정</label>
+                    <input type="password" id="signupPasswordInput" required placeholder="영문, 숫자 포함 8자 이상" class="w-full border border-neutral-200 rounded-xl px-3.5 py-2.5 font-bold outline-none focus:border-black">
+                </div>
+                <div>
+                    <label class="block font-bold text-neutral-500 mb-1">추천인 코드 (선택 · 입력 시 5,000원 초대쿠폰 추가)</label>
+                    <input type="text" id="signupReferralInput" placeholder="예: GIFT-FRIEND26" class="w-full border border-neutral-200 rounded-xl px-3.5 py-2.5 font-bold uppercase outline-none focus:border-black">
+                </div>
+                <button type="submit" class="w-full bg-black text-white font-black py-3 rounded-xl hover:bg-neutral-800 transition">회원가입 완료 (3,000P + 5,000원 쿠폰 지급)</button>
+            </form>
+
+            <div class="border-t border-neutral-100 pt-3 space-y-2">
+                <p class="text-[11px] text-center text-neutral-400">SNS 간편 로그인 · 회원가입 (3,000P + 전 상품 무료배송)</p>
+                <button type="button" onclick="loginWithSocial('카카오회원')" class="w-full bg-kakao-yellow text-black text-xs font-black py-3 rounded-2xl">💬 카카오로 3초 만에 시작하기</button>
+                <button type="button" onclick="loginWithSocial('네이버회원')" class="w-full bg-naver-green text-white text-xs font-black py-3 rounded-2xl">N 네이버로 3초 만에 시작하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 반품 / 교환 / 취소 사유 선택 모달 -->
+    <div id="claimReasonModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl animate-fade-up text-xs">
+            <div class="flex items-center justify-between">
+                <h4 class="text-base font-black">📋 취소 / 반품 · 교환 신청</h4>
+                <button type="button" onclick="closeClaimReasonModal()" class="font-black">✕</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 font-black">
+                <button type="button" id="claimType-반품" onclick="selectClaimType('반품')" class="py-2 rounded-xl bg-black text-white">반품</button>
+                <button type="button" id="claimType-교환" onclick="selectClaimType('교환')" class="py-2 rounded-xl bg-neutral-100 text-neutral-600">교환</button>
+                <button type="button" id="claimType-취소" onclick="selectClaimType('취소')" class="py-2 rounded-xl bg-neutral-100 text-neutral-600">주문취소</button>
+            </div>
+            <div>
+                <label class="block font-bold text-neutral-500 mb-1">판매자 전달 사유 선택</label>
+                <select id="claimReasonSelect" onchange="handleClaimReasonChange()" class="w-full border border-neutral-200 rounded-xl px-3 py-2.5 font-bold bg-white">
+                    <option value="상품 파손 및 선물 패키지 훼손">상품 파손 및 선물 패키지 훼손</option>
+                    <option value="오배송 및 구성품 누락">오배송 및 구성품 누락</option>
+                    <option value="단순 변심 및 옵션 변경">단순 변심 및 옵션 변경</option>
+                    <option value="기타">기타 (직접 입력)</option>
+                </select>
+                <input type="text" id="claimCustomReasonInput" placeholder="상세 사유를 직접 입력해 주세요" class="hidden w-full border border-neutral-200 rounded-xl px-3 py-2.5 font-bold mt-2">
+            </div>
+            <button type="button" onclick="submitClaimReason()" class="w-full bg-black text-white font-black py-3 rounded-xl">판매자에게 사유 전달 및 접수</button>
+        </div>
+    </div>
+
+    <!-- 약관/안내 모달 -->
+    <div id="policyModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h4 id="policyModalTitle" class="text-sm font-black">안내</h4>
+                <button type="button" onclick="closePolicyModal()" class="font-black">✕</button>
+            </div>
+            <p id="policyModalBody" class="text-xs text-neutral-600 whitespace-pre-line leading-relaxed"></p>
+        </div>
+    </div>
+
+    <!-- 고객센터 1:1 문의 모달 -->
+    <div id="conciergeModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-fade-up flex flex-col max-h-[88vh]">
+            <div class="px-5 py-4 border-b border-neutral-200 flex items-center justify-between bg-neutral-900 text-white">
+                <div>
+                    <h4 class="text-sm font-black">💬 고객센터 1:1 문의</h4>
+                    <p class="text-[11px] text-neutral-300">운영시간 평일 10:00 ~ 18:00 · 접수 후 순차 답변해 드립니다</p>
+                </div>
+                <button type="button" onclick="closeConciergeModal()" class="text-neutral-300 hover:text-white font-black text-lg">✕</button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs">
+                <form onsubmit="handleConciergeSubmit(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-neutral-500 mb-1">문의 유형</label>
+                        <select id="inquiryCategorySelect" class="w-full border border-neutral-200 rounded-xl px-3 py-2.5 text-xs font-bold bg-white outline-none focus:border-black">
+                            <option value="배송/선물포장 문의">배송 / 선물 포장 문의</option>
+                            <option value="취소/반품/교환 문의">취소 / 반품 / 교환 문의</option>
+                            <option value="결제/쿠폰/적립금 문의">결제 / 쿠폰 / 적립금 문의</option>
+                            <option value="회원등급/계정 문의">회원등급 / 계정 문의</option>
+                            <option value="기타 문의">기타 문의</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-neutral-500 mb-1">제목</label>
+                        <input type="text" id="inquiryTitleInput" placeholder="문의 제목을 입력해 주세요" class="w-full border border-neutral-200 rounded-xl px-3 py-2.5 text-xs font-bold outline-none focus:border-black">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-neutral-500 mb-1">문의 내용</label>
+                        <textarea id="conciergeInput" rows="4" placeholder="주문번호나 상세 내용을 남겨주시면 빠르고 정확하게 안내해 드리겠습니다." class="w-full border border-neutral-200 rounded-xl p-3 text-xs outline-none focus:border-black"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-black text-white text-xs font-black py-3 rounded-xl hover:bg-neutral-800 transition">1:1 문의 접수하기</button>
+                </form>
+
+                <div class="border-t border-neutral-100 pt-3 space-y-2">
+                    <div class="text-[11px] font-black text-neutral-500">나의 최근 1:1 문의 내역</div>
+                    <div id="conciergeChatLog" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toastBanner" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-neutral-900/95 text-white text-xs font-bold px-5 py-3 rounded-full shadow-2xl whitespace-nowrap"></div>
+
+    <!-- 게스트 전용 플로팅 웰컴 혜택 패스 (비로그인 시에만 노출) -->
+    <button type="button" id="guestFloatingPassBtn" onclick="openGuestWelcomeModal()" class="fixed bottom-20 right-4 z-40 bg-neutral-900 text-white border border-neutral-700 shadow-2xl rounded-2xl px-4 py-3 flex items-center gap-2.5 hover:scale-105 transition animate-fade-up">
+        <span class="w-8 h-8 rounded-xl bg-kakao-yellow text-black flex items-center justify-center text-base font-black">🎁</span>
+        <div class="text-left">
+            <div class="text-[10px] font-black text-kakao-yellow leading-tight">GUEST WELCOME PASS</div>
+            <div class="text-xs font-black leading-tight">가입 시 즉시 11,000원 혜택 ›</div>
+        </div>
+    </button>
+
+    <!-- 게스트 전용 웰컴 혜택 안내 & 체험 전환 모달 -->
+    <div id="guestWelcomeModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl animate-fade-up text-xs">
+            <div class="flex items-center justify-between">
+                <span class="bg-neutral-900 text-kakao-yellow text-[10px] font-black px-2.5 py-1 rounded-full">GUEST ONLY BENEFIT</span>
+                <button type="button" onclick="closeGuestWelcomeModal()" class="font-black text-sm">✕</button>
+            </div>
+            <div class="space-y-1">
+                <h4 class="text-lg font-black leading-snug">게스트님, 정회원 전환 시<br><span class="text-kream-red">최대 11,000원 즉시 절약</span>할 수 있어요!</h4>
+                <p class="text-neutral-500">회원가입 3초 만에 아래 4가지 혜택을 바로 적용해 보세요.</p>
+            </div>
+            <div class="bg-neutral-50 border border-neutral-200 rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-neutral-700">1. 신규가입 웰컴 즉시 할인쿠폰</span>
+                    <span class="font-black text-black">5,000원</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-neutral-700">2. 첫 결제부터 현금처럼 쓰는 적립금</span>
+                    <span class="font-black text-kream-green">+3,000P</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-neutral-700">3. 정회원 전 상품 무료배송 패스</span>
+                    <span class="font-black text-black">3,000원 절약</span>
+                </div>
+                <div class="flex items-center justify-between border-t border-neutral-200 pt-2">
+                    <span class="font-bold text-neutral-700">4. 게스트 장바구니 · 관심선물 자동 승계</span>
+                    <span id="guestModalSyncSummary" class="font-black text-rose-600">장바구니 0개 · 관심 2개 보관중</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="closeGuestWelcomeModal(); openBenefitModal('roulette');" class="py-3 rounded-xl border border-neutral-300 font-black hover:bg-neutral-50">🎡 룰렛 먼저 체험하기</button>
+                <button type="button" onclick="closeGuestWelcomeModal(); openAuthModal('signup');" class="py-3 rounded-xl bg-black text-white font-black hover:bg-neutral-800">3초 가입하고 혜택 받기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 실제 판매 상품 카탈로그 데이터 (44종 · 제품명/설명에 정밀 매칭된 고해상도 이미지 적용)
+        // ==========================================
+        const PRODUCTS = [
+            { id: 1, modelCode: 'DMG-6849', brand: 'SEASON LIGHT', name: '수정구슬 산타 무드등 (흔들면 눈이 내려요 스노우볼)', price: 2880, retailPrice: 6860, minQty: 2, category: '시즌·무드등', recipient: '연인', fast: true, luxury: false, reviews: 1840, wishCount: 5420, stock: 180, tags: '무드등 크리스마스 스노우볼 연말선물', img: 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=800&q=80', desc: '흔들면 반짝이는 눈꽃이 흩날리는 크리스마스 대표 인기 수정구슬 산타 무드등. 은은한 LED 조명으로 연말 선물 및 답례품으로 인기가 높습니다.' },
+            { id: 2, modelCode: 'CMP-1250', brand: 'CAMPING MOOD', name: '캠핑 랜턴 감성 무드등 (크리스마스 인기선물)', price: 1250, retailPrice: 3900, minQty: 5, category: '시즌·무드등', recipient: '친구·동료', fast: true, luxury: false, reviews: 2310, wishCount: 6150, stock: 320, tags: '캠핑 랜턴 무드등 조명 답례품', img: 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80', desc: '은은한 전구색 조명으로 실내 인테리어와 캠핑 감성을 살려주는 미니 랜턴 무드등. 행사 사은품 및 소규모 기프트 패키지에 최적화된 아이템입니다.' },
+            { id: 3, modelCode: 'HWB-6300', brand: 'WARM TECH', name: '휴대용 손난로 보조배터리 (주머니 속 따뜻한 온기)', price: 6300, retailPrice: 14900, minQty: 1, category: '테크·소형가전', recipient: '연인', fast: true, luxury: false, reviews: 1620, wishCount: 4890, stock: 95, tags: '손난로 보조배터리 겨울선물 방한', img: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80', desc: '양면 급속 발열 손난로 기능과 스마트폰 보조배터리 기능을 하나로 담은 겨울 필수 실용 기프트.' },
+            { id: 4, modelCode: 'MAS-408', brand: 'WINDGUARD 10K', name: '카라비너 10k 이중창살 강풍 자동 고리우산', price: 5500, retailPrice: 13900, minQty: 1, category: '패션·방한', recipient: '친구·동료', fast: true, luxury: false, reviews: 2190, wishCount: 5130, stock: 175, tags: '우산 자동우산 장우산 카라비너', img: 'https://images.unsplash.com/photo-1534309466160-70b22cc6252c?auto=format&fit=crop&w=800&q=80', desc: '가방에 간편하게 걸 수 있는 카라비너 손잡이와 강풍에도 뒤집히지 않는 10K 이중 살대 방풍 설계를 적용한 자동우산.' },
+            { id: 5, modelCode: 'SLV-925R', brand: 'SILVER 925', name: '실버 925 순은 데일리 커플링 커플반지 (남녀공용)', price: 47000, retailPrice: 89000, minQty: 1, category: '패션·방한', recipient: '연인', fast: true, luxury: true, reviews: 940, wishCount: 3780, stock: 42, tags: '커플링 반지 은반지 기념일 주얼리', img: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=800&q=80', desc: '법정 순은 실버 925 소재로 제작된 심플하고 고급스러운 남녀공용 데일리 커플링으로 기념일 선물 케이스 포장이 기본 제공됩니다.' },
+            { id: 6, modelCode: 'GLV-1080', brand: 'POLAR TOUCH', name: '폴라폴리스 스마트폰 터치장갑 (개별 OPP 포장)', price: 1080, retailPrice: 3500, minQty: 5, category: '패션·방한', recipient: '친구·동료', fast: true, luxury: false, reviews: 3120, wishCount: 5890, stock: 450, tags: '장갑 터치장갑 방한장갑 겨울', img: 'https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?auto=format&fit=crop&w=800&q=80', desc: '장갑을 낀 상태에서도 스마트폰 터치가 자유로운 따뜻한 폴라폴리스 겨울 방한장갑. 개별 OPP 포장으로 단체 기프트에 적합합니다.' },
+            { id: 7, modelCode: 'FLC-9900', brand: 'ONGI FLEECE', name: '온기고정 양털 기모 플리스 집업 자켓 (4color)', price: 9900, retailPrice: 24900, minQty: 1, category: '패션·방한', recipient: '친구·동료', fast: true, luxury: false, reviews: 1490, wishCount: 4120, stock: 78, tags: '플리스 후리스 집업 자켓 방한복', img: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80', desc: '포근한 뽀글이 양털 플리스 원단으로 실내외 모두 가볍고 따뜻하게 입기 좋은 남녀공용 데일리 보온 집업 자켓.' },
+            { id: 8, modelCode: 'VST-4300', brand: 'RETRO VEST', name: '프리미엄 할머니 꽃무늬 양털 누빔 김장조끼', price: 4300, retailPrice: 11900, minQty: 2, category: '패션·방한', recipient: '부모님', fast: true, luxury: false, reviews: 2780, wishCount: 6410, stock: 140, tags: '조끼 김장조끼 누빔조끼 부모님선물', img: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=800&q=80', desc: '가볍고 따뜻해 부모님 효도 선물과 겨울 실내복·촌캉스 커플템으로 인기가 높은 양털 안감 꽃무늬 누빔 조끼.' },
+            { id: 9, modelCode: 'SCF-1900', brand: 'EW SCARF', name: '이더블유 실크 촉감 쉬폰 여성 스카프 (70cm 정사각)', price: 1900, retailPrice: 5900, minQty: 3, category: '패션·방한', recipient: '부모님', fast: true, luxury: false, reviews: 1950, wishCount: 3920, stock: 210, tags: '스카프 실크스카프 여성선물 엄마선물', img: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80', desc: '부드러운 실크 터치감과 우아한 패턴으로 가방 트윌리나 목 포인트 코디가 가능한 70cm 정사각 쉬폰 스카프.' },
+            { id: 10, modelCode: 'WT068', brand: 'POUCH DAY', name: '파우치데이 웜 패딩 머플러 (개별 스트링백 포장)', price: 3650, retailPrice: 9800, minQty: 10, category: '패션·방한', recipient: '연인', fast: true, luxury: false, reviews: 1680, wishCount: 4350, stock: 160, tags: '머플러 목도리 패딩머플러 겨울', img: 'https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?auto=format&fit=crop&w=800&q=80', desc: '초경량 패딩 충전재와 전용 스트링 파우치가 동봉되어 휴대와 선물 포장이 간편한 방한 경량 목도리.' },
+            { id: 11, modelCode: 'CLB-3500', brand: 'FRESH LIVING', name: '오염방지 프리미엄 보냉백 (도시락·피크닉 가방)', price: 3500, retailPrice: 8900, minQty: 3, category: '리빙·홈데코', recipient: '친구·동료', fast: true, luxury: false, reviews: 1410, wishCount: 3290, stock: 190, tags: '보냉백 도시락가방 피크닉 쿨러백', img: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80', desc: '생활 방수 및 오염 방지 원단과 고밀도 단열 안감을 적용한 사계절 대용량 프리미엄 보냉백.' },
+            { id: 12, modelCode: 'NVB-2552', brand: 'NUVABA', name: '누버바 두툼한 겨울 극세사 이불 (꿀잠 보온 침구)', price: 25520, retailPrice: 59000, minQty: 1, category: '리빙·홈데코', recipient: '부모님', fast: false, luxury: true, reviews: 1180, wishCount: 3540, stock: 54, tags: '이불 극세사이불 침구 집들이선물', img: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80', desc: '포근하고 도톰한 고밀도 극세사 원단으로 집들이 선물이나 부모님 겨울 침구로 만족도가 매우 높은 제품.' },
+            { id: 13, modelCode: 'TWL-2300', brand: 'COTTON GIFT', name: '크리스마스 핸드타올 (겨울 감성 행사·답례품)', price: 2300, retailPrice: 5500, minQty: 5, category: '리빙·홈데코', recipient: '친구·동료', fast: true, luxury: false, reviews: 2540, wishCount: 4610, stock: 500, tags: '타올 수건 핸드타올 답례품 크리스마스', img: 'https://images.unsplash.com/photo-1616627561839-074385245ff6?auto=format&fit=crop&w=800&q=80', desc: '고리형 디자인으로 주방·욕실 어디서나 걸어두고 쓰기 좋은 겨울 감성 자수 고중량 면 핸드타올.' },
+            { id: 14, modelCode: 'TAB-101G', brand: 'FW23 SMART', name: 'FW23 10.1인치 블루투스 스마트 안드로이드 태블릿PC 64G', price: 124000, retailPrice: 198000, minQty: 2, category: '테크·소형가전', recipient: '부모님', fast: false, luxury: true, reviews: 680, wishCount: 2890, stock: 25, tags: '태블릿 패드 전자기기 효도선물', img: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=800&q=80', desc: '10.1인치 대화면 디스플레이와 64GB 저장공간을 탑재한 영상 시청·학습용 가성비 스마트 태블릿PC.' },
+            { id: 15, modelCode: 'HTV-15Z', brand: 'LANXIAN', name: '란현 투버튼 3단조절 USB 발열조끼 (15구역 온열)', price: 25000, retailPrice: 54000, minQty: 30, category: '테크·소형가전', recipient: '부모님', fast: true, luxury: true, reviews: 1340, wishCount: 4720, stock: 68, tags: '발열조끼 온열조끼 효도선물 아버지선물', img: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80', desc: '앞뒤 독립 더블 제어 버튼과 15개 온열 존, 3단계 온도 조절 기능을 갖춘 부모님 겨울 야외활동·효도 온열조끼.' },
+            { id: 16, modelCode: 'SLP-2900', brand: 'COZY HOME', name: '곰돌이 토끼 3D 양털 겨울 방한 실내화 슬리퍼', price: 2900, retailPrice: 7900, minQty: 5, category: '리빙·홈데코', recipient: '연인', fast: true, luxury: false, reviews: 2890, wishCount: 6240, stock: 240, tags: '슬리퍼 실내화 털슬리퍼 집들이', img: 'https://images.unsplash.com/photo-1603487742131-4160ec999306?auto=format&fit=crop&w=800&q=80', desc: '발시림을 막아주는 폭신한 양털 안감과 귀여운 3D 입체 캐릭터 디자인으로 사무실·거실 겨울 선물로 인기가 높습니다.' },
+
+            // === 외부 커머스 인기 기프트 라인업 (17 ~ 44번) ===
+            { id: 17, modelCode: 'TMB-CHM40', brand: 'TAMBURINS', name: '탬버린즈 퍼퓸 핸드크림 카모 (CHAMO) 40ml 기프트 패키지', price: 32000, retailPrice: 36000, minQty: 1, category: '뷰티·향수', recipient: '연인', fast: true, luxury: false, reviews: 5420, wishCount: 9840, stock: 120, tags: '탬버린즈 핸드크림 카모 향수 카카오톡선물하기', img: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=800&q=80', desc: '진득한 카모마일과 부드러운 나뭇결이 어우러진 탬버린즈 베스트셀러 퍼퓸 핸드크림. 시그니처 쇼핑백과 선물 포장이 함께 발송됩니다.' },
+            { id: 18, modelCode: 'AES-RES75', brand: 'AESOP', name: '이솝 레저렉션 아로마틱 핸드 밤 75ml (선물포장 + 쇼핑백)', price: 39000, retailPrice: 43000, minQty: 1, category: '뷰티·향수', recipient: '친구·동료', fast: true, luxury: true, reviews: 4890, wishCount: 8910, stock: 85, tags: '이솝 핸드크림 핸드밤 생일선물 집들이', img: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80', desc: '시트러스, 우디, 허브 아로마가 조화롭게 어우러져 지친 손 피부에 깊은 보습을 전하는 이솝 대표 스테디셀러 핸드 밤입니다.' },
+            { id: 19, modelCode: 'JML-EPR30', brand: 'JO MALONE LONDON', name: '조 말론 런던 잉글리쉬 페어 앤 프리지아 코롱 30ml', price: 112000, retailPrice: 118000, minQty: 1, category: '뷰티·향수', recipient: '연인', fast: true, luxury: true, reviews: 3760, wishCount: 8420, stock: 45, tags: '조말론 향수 코롱 여자친구선물 기념일', img: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80', desc: '신선한 배의 감미로움과 화이트 프리지아 부케가 감싸 안은 조 말론 런던의 대표 시그니처 향수. 크림 박스 리본 포장 기본 제공.' },
+            { id: 20, modelCode: 'DIO-GLW01', brand: 'DIOR BEAUTY', name: '디올 어딕트 립 글로우 001 핑크 (각인/기프트 박스 세트)', price: 48000, retailPrice: 51000, minQty: 1, category: '뷰티·향수', recipient: '연인', fast: true, luxury: true, reviews: 6150, wishCount: 11200, stock: 90, tags: '디올 립글로우 립밤 화장품 생일선물', img: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=800&q=80', desc: '자연스러운 생기와 촉촉한 보습감을 선사하는 디올 아이콘 립 밤. 디올 뷰티 기프트 박스와 리본 포장으로 배송됩니다.' },
+            { id: 21, modelCode: 'NFN-SNT30', brand: 'NONFICTION', name: '논픽션 상탈크림 바디워시 & 바디로션 듀오 선물세트', price: 68000, retailPrice: 74000, minQty: 1, category: '뷰티·향수', recipient: '친구·동료', fast: true, luxury: true, reviews: 2940, wishCount: 6530, stock: 64, tags: '논픽션 바디워시 바디로션 집들이선물', img: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=800&q=80', desc: '샌달우드와 베티버, 무화과가 어우러진 차분한 우디 향의 논픽션 시그니처 바디 케어 기프트 세트.' },
+            { id: 22, modelCode: 'LEL-SNT15', brand: 'LE LABO', name: '르 라보 상탈 33 오 드 퍼퓸 15ml 트래블 기프트', price: 132000, retailPrice: 138000, minQty: 1, category: '뷰티·향수', recipient: '연인', fast: false, luxury: true, reviews: 2150, wishCount: 7340, stock: 30, tags: '르라보 상탈33 니치향수 남자친구선물', img: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80', desc: '카다멈, 아이리스, 바이올렛과 스모키한 우드 노트가 결합된 르 라보의 아이코닉 니치 퍼퓸.' },
+            { id: 23, modelCode: 'MSH-EMB2', brand: 'MARSHALL', name: '마샬 엠버튼 II (EMBERTON II) 휴대용 블루투스 스피커', price: 219000, retailPrice: 289000, minQty: 1, category: '테크·소형가전', recipient: '연인', fast: true, luxury: true, reviews: 3890, wishCount: 9120, stock: 38, tags: '마샬 스피커 블루투스스피커 인테리어 집들이', img: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80', desc: '360도 전방향 트루 스테레오 사운드와 30시간 이상 연속 재생을 지원하는 클래식 감성의 프리미엄 블루투스 스피커.' },
+            { id: 24, modelCode: 'SNY-XM5', brand: 'SONY', name: '소니 WH-1000XM5 무선 노이즈 캔슬링 헤드폰 (실버/블랙)', price: 399000, retailPrice: 499000, minQty: 1, category: '테크·소형가전', recipient: '연인', fast: true, luxury: true, reviews: 4210, wishCount: 8760, stock: 22, tags: '소니 헤드폰 노이즈캔슬링 이어폰 음향기기', img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80', desc: '업계 최고 수준의 노이즈 캔슬링 성능과 초경량 소프트 핏 레더 이어패드를 적용한 프리미엄 무선 헤드폰.' },
+            { id: 25, modelCode: 'BLM-POT2', brand: 'BALMUDA', name: '발뮤다 더 팟 (The Pot) 핸드드립 전기주전자 600ml', price: 159000, retailPrice: 199000, minQty: 1, category: '테크·소형가전', recipient: '부모님', fast: true, luxury: true, reviews: 3120, wishCount: 7490, stock: 40, tags: '발뮤다 전기포트 커피포트 주전자 신혼집들이', img: 'https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=800&q=80', desc: '물줄기 조절이 섬세한 구즈넥 노즐과 미니멀한 매트 질감 디자인으로 홈카페 선물 1순위로 꼽히는 전기주전자.' },
+            { id: 26, modelCode: 'KDK-MS3', brand: 'KODAK', name: '코닥 미니샷 3 레트로 폴라로이드 즉석카메라 + 카트리지 60매', price: 169000, retailPrice: 215000, minQty: 1, category: '테크·소형가전', recipient: '연인', fast: true, luxury: true, reviews: 2670, wishCount: 6820, stock: 50, tags: '코닥 폴라로이드 카메라 즉석카메라 여행선물', img: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=800&q=80', desc: '스마트폰 사진 인화와 즉석 촬영을 동시에 지원하는 레트로 감성 포토프린터 카메라 풀패키지.' },
+            { id: 27, modelCode: 'APL-MSF3', brand: 'APPLE', name: '애플 맥세이프 듀오 3in1 고속 무선 충전 스탠드', price: 89000, retailPrice: 119000, minQty: 1, category: '테크·소형가전', recipient: '친구·동료', fast: true, luxury: true, reviews: 1980, wishCount: 5340, stock: 75, tags: '애플 맥세이프 무선충전기 아이폰 애플워치', img: 'https://images.unsplash.com/photo-1586816879360-004f5b0c51e5?auto=format&fit=crop&w=800&q=80', desc: '아이폰, 애플워치, 에어팟을 깔끔하게 동시 충전하는 알루미늄 바디 프리미엄 데스크테리어 충전기.' },
+            { id: 28, modelCode: 'LXN-MINA', brand: 'LEXON', name: '렉슨 미나 (MINA M) 포터블 LED 무드 램프 (9컬러 조명)', price: 54000, retailPrice: 68000, minQty: 1, category: '시즌·무드등', recipient: '친구·동료', fast: true, luxury: false, reviews: 3450, wishCount: 7890, stock: 110, tags: '렉슨 미나 무드등 수유등 조명 집들이선물', img: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80', desc: 'IPX4 생활 방수와 9가지 컬러 조명 모드를 지원하는 프랑스 디자인 오브제 무선 무드 램프.' },
+            { id: 29, modelCode: 'LCR-FLW4', brand: 'LE CREUSET', name: '르크루제 플라워 디쉬 스톤웨어 파스텔 4종 기프트 세트', price: 84000, retailPrice: 112000, minQty: 1, category: '리빙·홈데코', recipient: '부모님', fast: true, luxury: true, reviews: 2780, wishCount: 6420, stock: 48, tags: '르크루제 그릇 접시 식기세트 신혼선물 집들이', img: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=800&q=80', desc: '화사한 파스텔 톤과 꽃잎 쉐입으로 식탁 분위기를 살려주는 르크루제 정품 스톤웨어 디쉬 세트.' },
+            { id: 30, modelCode: 'SBX-TMB2', brand: 'STARBUCKS', name: '스타벅스 리저브 스테인리스 텀블러 & 드립백 커피 기프트', price: 46000, retailPrice: 52000, minQty: 1, category: '리빙·홈데코', recipient: '친구·동료', fast: true, luxury: false, reviews: 4590, wishCount: 8320, stock: 130, tags: '스타벅스 텀블러 커피 드립백 직장동료선물', img: 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=800&q=80', desc: '이중 진공 보온·보냉 기능의 매트 블랙 텀블러와 리저브 원두 드립백이 함께 구성된 오피스 추천 기프트.' },
+            { id: 31, modelCode: 'YNK-WRM1', brand: 'YANKEE CANDLE', name: '양키캔들 대리석 할로겐 캔들워머 + 라지자 블랙체리 세트', price: 58000, retailPrice: 79000, minQty: 1, category: '리빙·홈데코', recipient: '친구·동료', fast: true, luxury: false, reviews: 3910, wishCount: 7150, stock: 65, tags: '양키캔들 캔들워머 방향제 집들이선물 인테리어', img: 'https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?auto=format&fit=crop&w=800&q=80', desc: '그을음 없이 은은한 조명과 풍부한 발향을 동시에 즐길 수 있는 캔들워머 & 인기 라지자 캔들 패키지.' },
+            { id: 32, modelCode: 'BRV-BMB4', brand: 'BREVILLE', name: '브레빌 밤비노 (Bambino) 홈카페 에스프레소 머신', price: 469000, retailPrice: 580000, minQty: 1, category: '테크·소형가전', recipient: '부모님', fast: false, luxury: true, reviews: 1540, wishCount: 5890, stock: 18, tags: '브레빌 커피머신 에스프레소 홈카페 결혼선물', img: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=80', desc: '3초 초고속 예열 시스템과 벨벳 마이크로폼 스팀 완드를 탑재한 하이엔드 컴팩트 에스프레소 머신.' },
+            { id: 33, modelCode: 'TMP-ORG1', brand: 'TEMPUR', name: '템퍼 오리지널 베개 (경추 지지 숙면 기능성 베개)', price: 148000, retailPrice: 195000, minQty: 1, category: '리빙·홈데코', recipient: '부모님', fast: true, luxury: true, reviews: 2890, wishCount: 6780, stock: 42, tags: '템퍼 베개 숙면 효도선물 부모님선물', img: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=800&q=80', desc: '목과 어깨 라인을 빈틈없이 받쳐주는 NASA 인증 폼 소재의 프리미엄 숙면 베개.' },
+            { id: 34, modelCode: 'SWR-SWN1', brand: 'SWAROVSKI', name: '스와로브스키 아이코닉 스완 로즈골드 펜던트 목걸이', price: 135000, retailPrice: 165000, minQty: 1, category: '패션·방한', recipient: '연인', fast: true, luxury: true, reviews: 3320, wishCount: 8140, stock: 55, tags: '스와로브스키 목걸이 주얼리 여자친구선물 기념일', img: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=800&q=80', desc: '정교하게 세팅된 크리스탈 파베와 우아한 백조 모티브가 돋보이는 스와로브스키 베스트셀러 네크리스.' },
+            { id: 35, modelCode: 'ACN-FRG2', brand: 'ACNE STUDIOS', name: '아크네 스튜디오 캐나다 뉴 프린지 버진울 머플러', price: 245000, retailPrice: 290000, minQty: 1, category: '패션·방한', recipient: '연인', fast: true, luxury: true, reviews: 2410, wishCount: 7930, stock: 28, tags: '아크네스튜디오 머플러 목도리 울머플러 명품선물', img: 'https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=800&q=80', desc: '100% 버진 울 소재의 부드러운 터치감과 시그니처 핑크 라벨 디테일이 돋보이는 데일리 럭셔리 스카프.' },
+            { id: 36, modelCode: 'BTG-CRD1', brand: 'BOTTEGA VENETA', name: '보테가 베네타 인트레치아토 레더 카드지갑 (블랙/폰단트)', price: 485000, retailPrice: 560000, minQty: 1, category: '패션·방한', recipient: '연인', fast: true, luxury: true, reviews: 1790, wishCount: 6940, stock: 15, tags: '보테가베네타 카드지갑 지갑 명품 남자친구선물', img: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80', desc: '장인의 수작업 위빙 기법과 최고급 카프스킨 레더로 완성된 슬림 카드 케이스.' },
+            { id: 37, modelCode: 'GTM-LIL1', brand: 'GENTLE MONSTER', name: '젠틀몬스터 릴리트 01 (LILIT 01) 플랫바 선글라스', price: 259000, retailPrice: 269000, minQty: 1, category: '패션·방한', recipient: '연인', fast: true, luxury: true, reviews: 2890, wishCount: 7410, stock: 34, tags: '젠틀몬스터 선글라스 안경 패션선물', img: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80', desc: '부드러운 사각 아세테이트 프레임과 99.9% UV 차단 렌즈를 적용한 남녀공용 아이웨어.' },
+            { id: 38, modelCode: 'PND-BRC1', brand: 'PANDORA', name: '판도라 모멘츠 하트 클래스프 스네이크 체인 팔찌', price: 118000, retailPrice: 138000, minQty: 1, category: '패션·방한', recipient: '연인', fast: true, luxury: true, reviews: 3120, wishCount: 6890, stock: 60, tags: '판도라 팔찌 주얼리 기념일선물', img: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=800&q=80', desc: '나만의 참을 추가해 특별한 의미를 담을 수 있는 스털링 실버 시그니처 팔찌.' },
+            { id: 39, modelCode: 'KGL-TOT3', brand: 'KANGOL', name: '캉골 워시드 캔버스 미니 토트백 (크로스 스트랩 포함)', price: 49000, retailPrice: 62000, minQty: 1, category: '패션·방한', recipient: '친구·동료', fast: true, luxury: false, reviews: 3670, wishCount: 6210, stock: 95, tags: '캉골 가방 에코백 토트백 대학생선물', img: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80', desc: '탄탄한 고밀도 코튼 캔버스 원단과 넉넉한 수납력으로 데일리 캐주얼 룩에 활용도가 높은 미니 토트백.' },
+            { id: 40, modelCode: 'OSL-TEA9', brand: 'OSULLOC', name: '오설록 프리미엄 티 컬렉션 9종 54입 마스터 블렌드 세트', price: 38000, retailPrice: 45000, minQty: 1, category: '푸드·디저트', recipient: '부모님', fast: true, luxury: false, reviews: 4920, wishCount: 8540, stock: 140, tags: '오설록 차 티세트 녹차 명절선물 상사선물', img: 'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=800&q=80', desc: '제주 차밭의 순수 녹차와 달빛걷기, 웨딩그린티 등 오설록 대표 블렌디드 티 9종을 담은 품격 있는 기프트 박스.' },
+            { id: 41, modelCode: 'GDV-GLD15', brand: 'GODIVA', name: '고디바 골드 디스커버리 벨기에 프리미엄 초콜릿 15구', price: 49000, retailPrice: 55000, minQty: 1, category: '푸드·디저트', recipient: '연인', fast: true, luxury: false, reviews: 3840, wishCount: 7620, stock: 88, tags: '고디바 초콜릿 디저트 발렌타인 화이트데이', img: 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=800&q=80', desc: '벨기에 왕실 인증 쇼콜라티에의 깊고 진한 가나슈와 프랄린을 담은 골드 리본 초콜릿 컬렉션.' },
+            { id: 42, modelCode: 'TWG-SLV2', brand: 'TWG TEA', name: 'TWG TEA 실버문 & 1837 블랙티 오뜨 꾸뛰르 듀오 세트', price: 96000, retailPrice: 108000, minQty: 1, category: '푸드·디저트', recipient: '부모님', fast: true, luxury: true, reviews: 2190, wishCount: 6180, stock: 45, tags: 'TWG 홍차 티틴 선물세트 부모님선물', img: 'https://images.unsplash.com/photo-1597318181409-cf64d0b5d8a2?auto=format&fit=crop&w=800&q=80', desc: '싱가포르 럭셔리 티 브랜드 TWG의 시그니처 틴 케이스와 전용 기프트 박스로 구성된 프리미엄 홍차 세트.' },
+            { id: 43, modelCode: 'JKJ-EVT30', brand: '정관장', name: '정관장 홍삼정 에브리타임 밸런스 10ml x 30포 선물세트', price: 76000, retailPrice: 89000, minQty: 1, category: '푸드·디저트', recipient: '부모님', fast: true, luxury: true, reviews: 6780, wishCount: 10450, stock: 110, tags: '정관장 홍삼 에브리타임 건강식품 부모님효도선물', img: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&w=800&q=80', desc: '6년근 홍삼농축액에 감초추출물과 프로폴리스를 더해 부드럽게 섭취할 수 있는 대한민국 대표 건강 기프트.' },
+            { id: 44, modelCode: 'LDR-FRT1', brand: 'LADUREE', name: '라뒤레 파리 시그니처 마카롱 12구 나폴레옹 기프트 박스', price: 56000, retailPrice: 64000, minQty: 1, category: '푸드·디저트', recipient: '연인', fast: true, luxury: false, reviews: 2560, wishCount: 6930, stock: 40, tags: '라뒤레 마카롱 디저트 생일선물 답례품', img: 'https://images.unsplash.com/photo-1569864358642-9d1684040f43?auto=format&fit=crop&w=800&q=80', desc: '파리지앵 감성의 파스텔 기프트 박스에 피스타치오, 로즈, 솔티드 카라멜 등 12가지 대표 마카롱을 담았습니다.' }
+        ];
+
+        const HERO_SLIDES = [
+            {
+                badge: 'BEST GIFT CURATION',
+                title: '카카오·올리브영·무신사 인기템<br>실패 없는 베스트 뷰티 & 향수',
+                desc: '탬버린즈·이솝 핸드크림부터 조 말론·디올 기프트 패키지까지 시그니처 포장 & 무료 메시지 카드 동봉',
+                category: '뷰티·향수',
+                img: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=900&q=80'
+            },
+            {
+                badge: 'TECH & SOUND',
+                title: '감성과 성능을 모두 잡은<br>프리미엄 테크 · 오디오 기프트',
+                desc: '마샬 엠버튼 II · 소니 WH-1000XM5 · 발뮤다 더 팟 공식 보증 선물 라인업',
+                category: '테크·소형가전',
+                img: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=900&q=80'
+            },
+            {
+                badge: 'HOLIDAY & SEASON GIFT',
+                title: '가성비 답례품부터 연말 무드등까지<br>시즌 무드등 & 방한 기프트',
+                desc: '수정구슬 산타 무드등(2,880원) · 렉슨 미나 램프 · 양털 방한템 특가 기획전',
+                category: '시즌·무드등',
+                img: 'https://images.unsplash.com/photo-1512909006721-3d6018887383?auto=format&fit=crop&w=900&q=80'
+            }
+        ];
+
+        const TRIAL_CAMPAIGNS = [
+            { id: 101, brand: 'TAMBURINS', title: '탬버린즈 퍼퓸 핸드크림 카모 기프트 체험단', quota: 50, endDate: 'D-3 마감', applicants: 42, condition: '포토 후기 2장 이상 · 7일 이내 작성', img: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=800&q=80' },
+            { id: 102, brand: 'MARSHALL', title: '마샬 엠버튼 II 블루투스 스피커 체험단', quota: 15, endDate: 'D-5 마감', applicants: 12, condition: '언박싱 영상/사진 리뷰 · 10일 이내 작성', img: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80' },
+            { id: 103, brand: 'OSULLOC', title: '오설록 프리미엄 티 컬렉션 9종 마스터 세트', quota: 30, endDate: 'D-7 마감', applicants: 25, condition: '티타임 인증 후기 · 14일 이내 작성', img: 'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=800&q=80' }
+        ];
+
+        const PAYMENT_METHOD_GUIDES = {
+            '신용/체크카드': '선택된 결제수단: 신용/체크카드 · 전 카드사 2~6개월 무이자 할부 지원',
+            '카카오페이': '선택된 결제수단: 카카오페이 · 생체인증/비밀번호로 간편 즉시 결제',
+            '네이버페이': '선택된 결제수단: 네이버페이 · 네이버페이 포인트 동시 적립 가능',
+            '토스페이': '선택된 결제수단: 토스페이 · 첫 결제 시 최대 3,000원 즉시 캐시백',
+            '무통장입금': '선택된 결제수단: 무통장입금 · 전용 가상계좌 발급 후 24시간 이내 입금'
+        };
+
+        const CARD_MESSAGE_TEMPLATES = {
+            '연인': {
+                '감동': [
+                    '소중한 당신의 오늘이 더욱 특별하게 빛나길 진심으로 응원합니다. 늘 곁에 있어줘서 고맙고 사랑해요!',
+                    '함께하는 매일이 선물 같은 당신에게, 내 마음을 담은 작은 기프트를 보냅니다. 오늘도 가장 행복하길 바라요.',
+                    '말로 다 전하지 못한 고마움과 사랑을 이 선물에 담았어요. 앞으로도 우리 예쁜 추억 많이 만들어가요.'
+                ],
+                '센스': [
+                    '당신 취향 저격하려고 밤새 고민해서 고른 선물이야! 마음에 쏙 들었으면 좋겠다 ♥',
+                    '오늘만큼은 세상에서 제일 행복한 주인공이 되길! 선물 인증샷 기다릴게 :)',
+                    '딱 보자마자 네 생각나서 바로 준비했지! 늘 반짝반짝 빛나는 너를 응원해.'
+                ],
+                '담백': [
+                    '특별한 날을 진심으로 축하합니다. 기분 좋은 하루 보내시길 바라며 작은 마음을 전합니다.',
+                    '항상 고마운 마음을 담아 준비했습니다. 부디 마음에 드셨으면 좋겠습니다.',
+                    '당신의 새로운 시작과 빛나는 오늘을 진심으로 응원합니다.'
+                ]
+            },
+            '부모님': {
+                '감동': [
+                    '늘 변함없는 사랑으로 지켜주셔서 감사합니다. 오래오래 건강하시고 행복한 날들만 가득하세요. 사랑합니다!',
+                    '키워주신 은혜에 늘 감사한 마음뿐입니다. 오늘 하루 가장 웃음꽃 가득한 시간 보내세요.',
+                    '언제나 든든한 버팀목이 되어주셔서 감사합니다. 건강이 최고인 거 아시죠? 늘 사랑합니다.'
+                ],
+                '센스': [
+                    '우리 집 최고 슈퍼스타 부모님! 오늘만큼은 아무 걱정 마시고 푹 쉬시면서 기분 전환하세요 ♥',
+                    '건강하고 멋지게 지내시라고 센스 있게 준비해 봤어요! 따뜻하게·예쁘게 잘 써주세요!',
+                    '세상에서 제일 존경하는 부모님께 드리는 깜짝 선물입니다. 늘 청춘처럼 행복하세요!'
+                ],
+                '담백': [
+                    '깊은 감사와 존경의 마음을 담아 작은 선물을 준비했습니다. 늘 평안하고 건강하시길 기원합니다.',
+                    '뜻깊은 날을 진심으로 축하드리며, 기쁨과 행복이 가득한 하루 보내시길 바랍니다.',
+                    '항상 베풀어주시는 은혜에 감사드립니다. 건강 유의하시고 좋은 날만 가득하세요.'
+                ]
+            },
+            '친구·동료': {
+                '감동': [
+                    '언제나 묵묵히 최선을 다하는 너의 모습을 진심으로 응원해! 수고한 너에게 주는 작은 선물이야.',
+                    '함께 일하고 웃을 수 있어서 늘 고마워. 앞으로 펼쳐질 빛나는 날들을 진심으로 축하해!',
+                    '네가 걸어가는 모든 길에 좋은 일만 가득하길 바랄게. 진심으로 축하하고 응원한다!'
+                ],
+                '센스': [
+                    '축하한다! 이거 쓰고 꽃길만 걷자! 오늘 기분 최고로 즐겁게 보내길 바라 🎉',
+                    '딱 네 스타일이라 보자마자 찜해뒀지! 센스 있는 선물로 기억해 줘 😎',
+                    '그동안 고생 많았어! 당 충전·기분 충전 제대로 하고 더 멋지게 날아오르자!'
+                ],
+                '담백': [
+                    '진심으로 축하드립니다. 앞으로도 건승하시길 바라며 작은 축하의 마음을 전합니다.',
+                    '그동안의 노고에 감사드리며, 기분 좋은 출발을 응원하는 마음으로 준비했습니다.',
+                    '좋은 날을 맞아 축하 인사를 전합니다. 늘 건강과 행운이 함께하시길 바랍니다.'
+                ]
+            },
+            '배우자': {
+                '감동': [
+                    '나의 가장 소중한 동반자, 늘 같은 곳을 바라보며 함께 걸어줘서 고마워. 영원히 사랑해!',
+                    '바쁜 일상 속에서도 서로의 힘이 되어주는 당신에게 진심으로 감사해요. 오늘도 사랑합니다.',
+                    '당신과 함께라서 모든 날이 감사하고 행복합니다. 내 진심을 담은 선물을 전해요.'
+                ],
+                '센스': [
+                    '여보, 오늘만큼은 내가 쏜다! 늘 고생하는 당신을 위한 특급 선물이야 ♥',
+                    '다시 태어나도 당신이랑 결혼할 거라는 거 알지? 오늘도 기분 최고로 행복하자!',
+                    '우리 가족 행복을 위해 늘 애써주는 당신 최고! 예쁘게 잘 써줘 :)'
+                ],
+                '담백': [
+                    '함께해 온 소중한 시간들에 감사하며, 앞으로도 건강하고 행복한 날들만 가득하길 바랍니다.',
+                    '특별한 기념일을 맞아 고마운 마음을 전합니다. 늘 곁에서 응원하고 사랑합니다.',
+                    '언제나 든든한 내 편이 되어주셔서 감사합니다. 기분 좋은 하루 보내세요.'
+                ]
+            }
+        };
+
+        const GRADE_TIERS = [
+            { level: 1, name: 'BRONZE', minScore: 0, discountRate: 1, pointRate: 1, monthlyPoint: 1000, couponDesc: '3,000원 할인 쿠폰팩' },
+            { level: 2, name: 'SILVER', minScore: 100000, discountRate: 2, pointRate: 1.5, monthlyPoint: 2000, couponDesc: '5,000원 할인 쿠폰팩' },
+            { level: 3, name: 'GOLD', minScore: 250000, discountRate: 3, pointRate: 2, monthlyPoint: 3000, couponDesc: '10,000원 + 5% 쿠폰팩' },
+            { level: 4, name: 'PLATINUM', minScore: 450000, discountRate: 4, pointRate: 2.5, monthlyPoint: 5000, couponDesc: '15,000원 + 7% 쿠폰팩' },
+            { level: 5, name: 'DIAMOND', minScore: 700000, discountRate: 5, pointRate: 3, monthlyPoint: 8000, couponDesc: '20,000원 + 8% 쿠폰팩' },
+            { level: 6, name: 'VIP', minScore: 1000000, discountRate: 6, pointRate: 4, monthlyPoint: 12000, couponDesc: '30,000원 + 10% 쿠폰팩' },
+            { level: 7, name: 'VVIP', minScore: 1500000, discountRate: 8, pointRate: 5, monthlyPoint: 18000, couponDesc: '40,000원 + 12% 쿠폰팩' },
+            { level: 8, name: 'ROYAL', minScore: 2200000, discountRate: 9, pointRate: 6, monthlyPoint: 25000, couponDesc: '50,000원 + 14% 쿠폰팩' },
+            { level: 9, name: 'BLACK', minScore: 3000000, discountRate: 10, pointRate: 7, monthlyPoint: 35000, couponDesc: '70,000원 + 15% 블랙 쿠폰팩' }
+        ];
+
+        const SAMPLE_ADDRESSES = [
+            '서울특별시 강남구 압구정로 165 (현대백화점 본점)',
+            '서울특별시 송파구 올림픽로 300 (롯데월드타워)',
+            '경기도 시흥시 배곧4로 32-18 (배곧신도시)',
+            '경기도 성남시 분당구 판교역로 146번길 20'
+        ];
+
+        const DRAWER_CATEGORIES = [
+            { name: '뷰티 · 향수', filterVal: '뷰티·향수', items: ['탬버린즈·이솝·논픽션 핸드&바디', '조 말론·르 라보 니치 퍼퓸', '디올 뷰티 립·기프트 패키지'] },
+            { name: '테크 · 소형가전', filterVal: '테크·소형가전', items: ['마샬 스피커·소니 노이즈캔슬링 헤드폰', '발뮤다 더 팟·브레빌 에스프레소 머신', '코닥 폴라로이드·손난로 보조배터리'] },
+            { name: '패션 · 주얼리', filterVal: '패션·방한', items: ['스와로브스키·판도라·실버925 커플링', '아크네 스튜디오 머플러·젠틀몬스터', '보테가 베네타 지갑·플리스·방한장갑'] },
+            { name: '리빙 · 홈데코', filterVal: '리빙·홈데코', items: ['르크루제 식기·스타벅스 텀블러', '양키캔들 워머·템퍼 경추 베개', '겨울 극세사 이불·3D 양털 슬리퍼'] },
+            { name: '시즌 · 무드등', filterVal: '시즌·무드등', items: ['수정구슬 산타 스노우볼 무드등', '렉슨 미나 포터블 LED 무드 램프', '캠핑 감성 랜턴 조명'] },
+            { name: '푸드 · 티 · 건강', filterVal: '푸드·디저트', items: ['오설록·TWG TEA 프리미엄 티 세트', '고디바 초콜릿·라뒤레 마카롱', '정관장 홍삼정 에브리타임 효도선물'] }
+        ];
+
+        // ==========================================
+        // 2. 전역 상태 (State)
+        // ==========================================
+        const state = {
+            currentTab: 'recommend',
+            mypageSubTab: 'orders',
+            heroIndex: 0,
+            isLoggedIn: false,
+            userName: '게스트',
+            points: 0,
+            onlinePurchaseAmount: 0,
+            recentPurchaseScore: 0,
+            paymentScore: 0,
+            coupons: [],
+            cart: [],
+            wishlist: [17, 23],
+            recentViewed: [17, 18],
+            orders: [
+                {
+                    id: 'ORD-20261124-8821',
+                    date: '2026.11.24',
+                    productId: 17,
+                    name: '탬버린즈 퍼퓸 핸드크림 카모 (CHAMO) 40ml 기프트 패키지',
+                    price: 32000,
+                    payMethod: '신용/체크카드',
+                    status: '배송완료',
+                    cardMsg: '소중한 기념일을 진심으로 축하해! 늘 함께하자.',
+                    claimStatus: null
+                }
+            ],
+            inquiries: [],
+            appliedTrials: [],
+            referralCode: 'GIFT-LOVER26',
+            appliedReferralCode: '',
+            referralHistory: [
+                { friendName: '박지훈', date: '2026.11.20', reward: '5,000원 쿠폰 + 3,000P' }
+            ],
+            styleReviews: [
+                { id: 1, user: 'minji_gift', productName: '탬버린즈 퍼퓸 핸드크림 카모 (CHAMO) 40ml 기프트 패키지', likes: 84, liked: false, content: '시그니처 쇼핑백이랑 패키지 포장이 너무 고급스러워서 친구 생일 선물로 바로 전달했어요!', img: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=800&q=80' },
+                { id: 2, user: 'seoul_lover', productName: '마샬 엠버튼 II (EMBERTON II) 휴대용 블루투스 스피커', likes: 69, liked: false, content: '집들이 선물로 보냈는데 인테리어 오브제 역할까지 톡톡히 한다고 인증샷 바로 왔습니다.', img: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80' },
+                { id: 3, user: 'hype_present', productName: '오설록 프리미엄 티 컬렉션 9종 54입 마스터 블렌드 세트', likes: 51, liked: false, content: '부모님 인사드릴 때 챙겨갔는데 패키지 구성이 알차고 차 향이 은은해서 정말 좋아하셨어요.', img: 'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=800&q=80' }
+            ],
+            selectedPaymentMethod: '신용/체크카드',
+            activeClaimOrderId: null,
+            activeClaimType: '반품',
+            selectedShopBrand: 'ALL',
+            claimedGradeLevel: 0,
+            detailProductId: null,
+            detailQty: 1,
+            guestPendingRoulettePts: 0,
+            guestRouletteTried: false
+        };
+
+        // ==========================================
+        // 3. 공통 유틸 & 등급 산정 공식
+        // ==========================================
+        function formatPrice(num) {
+            return Number(num || 0).toLocaleString('ko-KR') + '원';
+        }
+
+        function handleImgFallback(img) {
+            img.onerror = null;
+            img.src = 'https://placehold.co/600x600/f5f5f5/222222?text=GIFT+LOVER';
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toastBanner');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function calculateGradeScore() {
+            if (!state.isLoggedIn) return 0;
+            return state.onlinePurchaseAmount + state.recentPurchaseScore + state.paymentScore + (state.points * 10);
+        }
+
+        function getCurrentGradeTier() {
+            if (!state.isLoggedIn) return GRADE_TIERS[0];
+            const score = calculateGradeScore();
+            let current = GRADE_TIERS[0];
+            for (const tier of GRADE_TIERS) {
+                if (score >= tier.minScore) current = tier;
+            }
+            return current;
+        }
+
+        function updateHeaderBadges() {
+            const totalQty = state.cart.reduce((acc, item) => acc + item.qty, 0);
+            const badge = document.getElementById('cartBadge');
+            if (badge) {
+                badge.textContent = totalQty;
+                badge.classList.toggle('hidden', totalQty === 0);
+            }
+
+            const wishCountEl = document.getElementById('headerWishCount');
+            if (wishCountEl) wishCountEl.textContent = state.wishlist.length;
+
+            const trialCountEl = document.getElementById('eventMyTrialCount');
+            if (trialCountEl) trialCountEl.textContent = state.appliedTrials.length;
+
+            const authArea = document.getElementById('headerAuthArea');
+            if (authArea) {
+                if (state.isLoggedIn) {
+                    authArea.innerHTML = `
+                        <span class="font-black text-black">${state.userName}님</span>
+                        <button type="button" onclick="logoutUser()" class="text-neutral-500 hover:text-black underline">로그아웃</button>
+                    `;
+                } else {
+                    authArea.innerHTML = `
+                        <button type="button" onclick="openAuthModal('login')" class="font-bold text-neutral-700 hover:text-black transition">로그인</button>
+                        <button type="button" onclick="openAuthModal('signup')" class="px-2.5 py-0.5 rounded-full bg-black text-white font-black hover:bg-neutral-800 transition">회원가입</button>
+                    `;
+                }
+            }
+
+            const floatingPass = document.getElementById('guestFloatingPassBtn');
+            if (floatingPass) {
+                floatingPass.classList.toggle('hidden', state.isLoggedIn);
+            }
+        }
+
+        function openGuestWelcomeModal() {
+            const syncEl = document.getElementById('guestModalSyncSummary');
+            if (syncEl) {
+                syncEl.textContent = `장바구니 ${state.cart.length}종 · 관심선물 ${state.wishlist.length}개 영구보관`;
+            }
+            document.getElementById('guestWelcomeModal')?.classList.remove('hidden');
+        }
+
+        function closeGuestWelcomeModal() {
+            document.getElementById('guestWelcomeModal')?.classList.add('hidden');
+        }
+
+        // ==========================================
+        // 4. 히어로 배너 & 탭 전환
+        // ==========================================
+        function updateHeroSlide() {
+            const idx = state.heroIndex % HERO_SLIDES.length;
+            const slide = HERO_SLIDES[idx];
+            const badgeEl = document.getElementById('heroSlideBadge');
+            const titleEl = document.getElementById('heroSlideTitle');
+            const descEl = document.getElementById('heroSlideDesc');
+            const imgEl = document.getElementById('heroSlideImg');
+            const counterEl = document.getElementById('heroSlideCounter');
+
+            if (badgeEl) badgeEl.textContent = slide.badge;
+            if (titleEl) titleEl.innerHTML = slide.title;
+            if (descEl) descEl.textContent = slide.desc;
+            if (imgEl && slide.img) imgEl.src = slide.img;
+            if (counterEl) counterEl.textContent = `${idx + 1} / ${HERO_SLIDES.length}`;
+        }
+
+        function prevHeroSlide() {
+            state.heroIndex = (state.heroIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
+            updateHeroSlide();
+        }
+
+        function nextHeroSlide() {
+            state.heroIndex = (state.heroIndex + 1) % HERO_SLIDES.length;
+            updateHeroSlide();
+        }
+
+        function applyHeroPreset() {
+            const slide = HERO_SLIDES[state.heroIndex % HERO_SLIDES.length];
+            quickFilterCategory(slide.category);
+        }
+
+        function switchTab(tab) {
+            state.currentTab = tab;
+            const allViews = ['recommend', 'best', 'fast', 'luxury', 'event', 'style', 'shop', 'mypage'];
+            allViews.forEach(v => {
+                const sec = document.getElementById(`view-${v}`);
+                if (sec) sec.classList.toggle('hidden', v !== tab);
+            });
+
+            ['recommend', 'best', 'fast', 'luxury', 'event'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) btn.className = (t === tab) ? 'py-3 whitespace-nowrap tab-active' : 'py-3 whitespace-nowrap text-neutral-500 font-medium hover:text-black';
+            });
+
+            ['recommend', 'best', 'style', 'shop', 'mypage'].forEach(b => {
+                const btn = document.getElementById(`bottomTab-${b}`);
+                if (btn) btn.className = (b === tab)
+                    ? 'flex flex-col items-center justify-center gap-1 text-black font-black transition'
+                    : 'flex flex-col items-center justify-center gap-1 text-neutral-400 font-bold hover:text-black transition';
+            });
+
+            ['HOME', 'STYLE', 'SHOP', 'MY'].forEach(n => {
+                const btn = document.getElementById(`topNav-${n}`);
+                if (!btn) return;
+                const isActive = (n === 'HOME' && ['recommend', 'best', 'fast', 'luxury', 'event'].includes(tab))
+                    || (n === 'STYLE' && tab === 'style')
+                    || (n === 'SHOP' && tab === 'shop')
+                    || (n === 'MY' && tab === 'mypage');
+                btn.className = isActive ? 'text-black font-black transition' : 'text-neutral-500 hover:text-black transition';
+            });
+
+            if (tab === 'recommend') renderProducts();
+            if (tab === 'best') renderBest();
+            if (tab === 'fast') renderFast();
+            if (tab === 'luxury') renderLuxury();
+            if (tab === 'event') renderEventTrials();
+            if (tab === 'style') renderStyleReviews();
+            if (tab === 'shop') renderShop();
+            if (tab === 'mypage') renderMypage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 5. 상품 카드 및 카탈로그 렌더링
+        // ==========================================
+        function createProductCardHTML(p, rank = null) {
+            const isWished = state.wishlist.includes(p.id);
+            const discountPct = p.retailPrice ? Math.round((1 - p.price / p.retailPrice) * 100) : 0;
+            return `
+                <div class="group cursor-pointer space-y-2.5 flex flex-col justify-between" onclick="openProductDetail(${p.id})">
+                    <div>
+                        <div class="relative aspect-square rounded-2xl bg-neutral-100 overflow-hidden mb-2.5">
+                            <img src="${p.img}" onerror="handleImgFallback(this)" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            ${rank !== null ? `<span class="absolute top-2.5 left-2.5 bg-black text-white text-[11px] font-black px-2 py-0.5 rounded-lg">${rank}</span>` : ''}
+                            <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1">
+                                ${p.fast ? `<span class="bg-white/95 text-kream-green text-[10px] font-black px-2 py-0.5 rounded-md shadow-2xs">⚡ 빠른배송</span>` : ''}
+                                ${p.minQty > 1 ? `<span class="bg-black/80 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">최소 ${p.minQty}개</span>` : ''}
+                            </div>
+                            <button type="button" onclick="event.stopPropagation(); toggleWishlist(${p.id})" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-sm shadow-2xs transition">
+                                ${isWished ? '❤️' : '🤍'}
+                            </button>
+                        </div>
+                        <div class="space-y-1 px-0.5">
+                            <div class="flex items-center gap-1.5 text-[11px] font-black tracking-tight text-black">
+                                <span>${p.brand}</span>
+                                <span class="text-neutral-300">·</span>
+                                <span class="text-neutral-400 font-semibold">${p.modelCode}</span>
+                            </div>
+                            <div class="text-xs text-neutral-700 font-medium line-clamp-2 leading-snug">${p.name}</div>
+                        </div>
+                    </div>
+                    <div class="px-0.5 pt-1">
+                        ${p.retailPrice ? `<div class="text-[11px] text-neutral-400 line-through">${formatPrice(p.retailPrice)}</div>` : ''}
+                        <div class="flex items-baseline gap-1.5">
+                            ${discountPct > 0 ? `<span class="text-xs font-black text-kream-red">${discountPct}%</span>` : ''}
+                            <span class="text-sm font-black text-black">${formatPrice(p.price)}</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-[10px] text-neutral-400 font-bold pt-0.5">
+                            <span>관심 ${p.wishCount.toLocaleString()}</span>
+                            <span>·</span>
+                            <span>후기 ${p.reviews.toLocaleString()}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProducts() {
+            const recipient = document.getElementById('filterRecipient')?.value || '전체';
+            const category = document.getElementById('filterCategory')?.value || '전체';
+            const budget = document.getElementById('filterBudget')?.value || '전체';
+            const sort = document.getElementById('filterSort')?.value || 'popular';
+            const query = (document.getElementById('headerSearchInput')?.value || '').trim().toLowerCase();
+
+            let list = PRODUCTS.filter(p => {
+                if (recipient !== '전체' && p.recipient !== recipient) return false;
+                if (category !== '전체' && p.category !== category) return false;
+                if (budget === '5천원이하' && p.price > 5000) return false;
+                if (budget === '5천-2만원' && (p.price <= 5000 || p.price > 20000)) return false;
+                if (budget === '2-5만원' && (p.price <= 20000 || p.price > 50000)) return false;
+                if (budget === '5만원이상' && p.price <= 50000) return false;
+                if (query) {
+                    const hay = `${p.name} ${p.brand} ${p.modelCode} ${p.category} ${p.recipient} ${p.tags || ''}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (sort === 'reviews') list.sort((a, b) => b.reviews - a.reviews);
+            else if (sort === 'discount') list.sort((a, b) => (1 - b.price / b.retailPrice) - (1 - a.price / a.retailPrice));
+            else if (sort === 'priceAsc') list.sort((a, b) => a.price - b.price);
+            else if (sort === 'priceDesc') list.sort((a, b) => b.price - a.price);
+            else list.sort((a, b) => b.wishCount - a.wishCount);
+
+            const countLabel = document.getElementById('productCountLabel');
+            if (countLabel) countLabel.textContent = `총 ${list.length}개 상품`;
+
+            const grid = document.getElementById('productGrid');
+            if (grid) {
+                grid.innerHTML = list.length
+                    ? list.map(p => createProductCardHTML(p)).join('')
+                    : `<div class="col-span-full py-12 text-center text-xs text-neutral-400">조건에 맞는 선물이 없습니다. 필터를 초기화해 보세요.</div>`;
+            }
+        }
+
+        function handleHeaderSearch(val) {
+            if (state.currentTab !== 'recommend') switchTab('recommend');
+            renderProducts();
+        }
+
+        function quickFilterCategory(cat) {
+            switchTab('recommend');
+            const el = document.getElementById('filterCategory');
+            if (el) el.value = cat;
+            renderProducts();
+            document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function quickFilterRecipient(rec) {
+            switchTab('recommend');
+            const el = document.getElementById('filterRecipient');
+            if (el) el.value = rec;
+            renderProducts();
+            document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function quickFilterBudget(bud) {
+            switchTab('recommend');
+            const el = document.getElementById('filterBudget');
+            if (el) el.value = bud;
+            renderProducts();
+            document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetGiftFilters() {
+            ['filterRecipient', 'filterCategory', 'filterBudget'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '전체';
+            });
+            const sortEl = document.getElementById('filterSort');
+            if (sortEl) sortEl.value = 'popular';
+            const headerSearch = document.getElementById('headerSearchInput');
+            if (headerSearch) headerSearch.value = '';
+            renderProducts();
+        }
+
+        function renderBest() {
+            const sorted = [...PRODUCTS].sort((a, b) => b.wishCount - a.wishCount);
+            const grid = document.getElementById('bestProductGrid');
+            if (grid) grid.innerHTML = sorted.map((p, idx) => createProductCardHTML(p, idx + 1)).join('');
+        }
+
+        function renderFast() {
+            const list = PRODUCTS.filter(p => p.fast);
+            const grid = document.getElementById('fastProductGrid');
+            if (grid) grid.innerHTML = list.map(p => createProductCardHTML(p)).join('');
+        }
+
+        function renderLuxury() {
+            const list = PRODUCTS.filter(p => p.luxury || p.price >= 50000);
+            const grid = document.getElementById('luxuryProductGrid');
+            if (grid) grid.innerHTML = list.map(p => createProductCardHTML(p)).join('');
+        }
+
+        function renderEventTrials() {
+            updateHeaderBadges();
+            const grid = document.getElementById('trialCampaignGrid');
+            if (!grid) return;
+            grid.innerHTML = TRIAL_CAMPAIGNS.map(c => {
+                const applied = state.appliedTrials.includes(c.id);
+                const remain = Math.max(0, c.quota - c.applicants);
+                return `
+                    <div class="border border-neutral-200 rounded-3xl overflow-hidden bg-white flex flex-col justify-between">
+                        <div>
+                            <div class="aspect-video bg-neutral-100 relative">
+                                <img src="${c.img}" onerror="handleImgFallback(this)" alt="${c.title}" class="w-full h-full object-cover">
+                                <span class="absolute top-3 left-3 bg-black text-kakao-yellow text-[10px] font-black px-2.5 py-1 rounded-full">${c.endDate}</span>
+                                <span class="absolute bottom-3 right-3 bg-white/95 text-black text-[10px] font-black px-2.5 py-1 rounded-full">잔여 ${remain}명 / 모집 ${c.quota}명</span>
+                            </div>
+                            <div class="p-5 space-y-2">
+                                <div class="text-[11px] font-black text-neutral-500">${c.brand}</div>
+                                <h4 class="text-sm font-black">${c.title}</h4>
+                                <div class="bg-neutral-50 rounded-xl p-2.5 text-[11px] text-neutral-600 space-y-0.5">
+                                    <div>• 신청 현황: <strong>${c.applicants}명</strong> / 정원 ${c.quota}명 (응모비 0원)</div>
+                                    <div>• 미션 조건: ${c.condition}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5">
+                            <button type="button" onclick="applyTrialCampaign(${c.id})" class="w-full py-3 rounded-xl text-xs font-black ${applied ? 'bg-neutral-100 text-neutral-400' : 'bg-black text-white hover:bg-neutral-800'}">
+                                ${applied ? '✓ 응모 완료 (마이페이지 확인)' : '0원 무료 체험단 응모하기'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function applyTrialCampaign(id) {
+            if (!state.isLoggedIn) {
+                showToast('0원 무료 체험단 응모는 정회원 로그인 후 가능합니다.');
+                openAuthModal('login');
+                return;
+            }
+            if (state.appliedTrials.includes(id)) {
+                showToast('이미 응모하신 체험단 캠페인입니다.');
+                return;
+            }
+            state.appliedTrials.push(id);
+            const camp = TRIAL_CAMPAIGNS.find(c => c.id === id);
+            if (camp) camp.applicants += 1;
+            renderEventTrials();
+            showToast('🎉 무료 체험단 응모가 완료되었습니다! 내 응모내역에서 확인하세요.');
+        }
+
+        function renderStyleReviews() {
+            const grid = document.getElementById('styleReviewGrid');
+            if (!grid) return;
+            grid.innerHTML = state.styleReviews.map((r, idx) => `
+                <div class="border border-neutral-200 rounded-3xl overflow-hidden bg-white flex flex-col justify-between">
+                    <div>
+                        <div class="aspect-square bg-neutral-100 relative">
+                            <img src="${r.img}" onerror="handleImgFallback(this)" alt="${r.productName}" class="w-full h-full object-cover">
+                            ${idx === 0 ? `<span class="absolute top-3 left-3 bg-black text-kakao-yellow text-[10px] font-black px-2.5 py-1 rounded-full">BEST PHOTO</span>` : ''}
+                        </div>
+                        <div class="p-4 space-y-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-black">@${r.user}</span>
+                                <span class="text-amber-500 font-black">★★★★★</span>
+                            </div>
+                            <div class="text-[11px] font-bold text-neutral-500">${r.productName}</div>
+                            <p class="text-xs text-neutral-700 leading-relaxed">${r.content}</p>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4 flex items-center justify-between border-t border-neutral-100 pt-2.5">
+                        <button type="button" onclick="toggleStyleReviewLike(${r.id})" class="inline-flex items-center gap-1.5 text-xs font-black ${r.liked ? 'text-kream-red' : 'text-neutral-500 hover:text-black'}">
+                            <span>${r.liked ? '❤️' : '🤍'}</span>
+                            <span>도움돼요 ${r.likes}</span>
+                        </button>
+                        <span class="text-[10px] text-neutral-400 font-bold">실구매 인증</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleStyleReviewLike(reviewId) {
+            const rev = state.styleReviews.find(r => r.id === reviewId);
+            if (!rev) return;
+            rev.liked = !rev.liked;
+            rev.likes += rev.liked ? 1 : -1;
+            renderStyleReviews();
+        }
+
+        function renderShop() {
+            const query = (document.getElementById('shopBrandSearchInput')?.value || '').trim().toLowerCase();
+            const catFilter = document.getElementById('shopCategorySelect')?.value || '전체';
+
+            const allBrands = ['ALL', ...new Set(PRODUCTS.map(p => p.brand))];
+            const visibleBrands = query
+                ? allBrands.filter(b => b === 'ALL' || b.toLowerCase().includes(query) || PRODUCTS.some(p => p.brand === b && `${p.name} ${p.tags || ''}`.toLowerCase().includes(query)))
+                : allBrands;
+
+            const chips = document.getElementById('shopBrandChips');
+            if (chips) {
+                chips.innerHTML = visibleBrands.map(b => `
+                    <button type="button" onclick="selectShopBrand('${b}')" class="px-4 py-2 rounded-full text-xs font-black whitespace-nowrap transition ${state.selectedShopBrand === b ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'}">
+                        ${b}
+                    </button>
+                `).join('');
+            }
+
+            const list = PRODUCTS.filter(p => {
+                if (state.selectedShopBrand !== 'ALL' && p.brand !== state.selectedShopBrand) return false;
+                if (catFilter !== '전체' && p.category !== catFilter) return false;
+                if (query) {
+                    const hay = `${p.brand} ${p.name} ${p.modelCode} ${p.tags || ''}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            const grid = document.getElementById('shopProductGrid');
+            if (grid) {
+                grid.innerHTML = list.length
+                    ? list.map(p => createProductCardHTML(p)).join('')
+                    : `<div class="col-span-full py-12 text-center text-xs text-neutral-400">검색 조건에 일치하는 브랜드 상품이 없습니다.</div>`;
+            }
+        }
+
+        function selectShopBrand(brand) {
+            state.selectedShopBrand = brand;
+            renderShop();
+        }
+
+        // ==========================================
+        // 6. 상품 상세, 관심상품, 최근 본 상품, 검색, 전체메뉴
+        // ==========================================
+        function openProductDetail(id) {
+            const p = PRODUCTS.find(item => item.id === id);
+            if (!p) return;
+
+            state.detailProductId = id;
+            state.detailQty = p.minQty;
+
+            state.recentViewed = [p.id, ...state.recentViewed.filter(x => x !== p.id)].slice(0, 8);
+            renderRecentViewedWidget();
+
+            const tier = getCurrentGradeTier();
+            const unitMemberPrice = state.isLoggedIn ? Math.round(p.price * (1 - tier.discountRate / 100)) : p.price;
+            const discountPct = p.retailPrice ? Math.round((1 - p.price / p.retailPrice) * 100) : 0;
+
+            const body = document.getElementById('productDetailBody');
+            body.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
+                    <div class="aspect-square rounded-2xl bg-neutral-100 overflow-hidden relative">
+                        <img src="${p.img}" onerror="handleImgFallback(this)" alt="${p.name}" class="w-full h-full object-cover">
+                        <span class="absolute top-3 left-3 bg-black/80 text-white text-[10px] font-black px-2.5 py-1 rounded-lg">${p.modelCode}</span>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 text-xs font-black text-neutral-500">
+                                <span>${p.brand} · ${p.category}</span>
+                                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px]">최소주문 ${p.minQty}개</span>
+                            </div>
+                            <h3 class="text-lg font-black leading-snug">${p.name}</h3>
+                        </div>
+                        <div class="bg-neutral-50 rounded-2xl p-3.5 space-y-1">
+                            <div class="flex items-center justify-between text-xs text-neutral-400">
+                                <span>권장소비자가</span>
+                                <span class="line-through">${formatPrice(p.retailPrice)}</span>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <div class="flex items-baseline gap-2">
+                                    <span class="text-base font-black text-kream-red">${discountPct}%</span>
+                                    <span class="text-xl font-black">${formatPrice(p.price)}</span>
+                                </div>
+                                <span class="text-[11px] font-bold text-neutral-500">1개당 단가</span>
+                            </div>
+                            ${state.isLoggedIn ? `<div class="text-xs font-black text-kream-green">LV.${tier.level} ${tier.name} 회원가 (${tier.discountRate}% 추가할인): ${formatPrice(unitMemberPrice)} / 개</div>` : `<div class="text-[11px] text-neutral-500">로그인 시 등급별 최대 10% 추가 할인 + 무료배송</div>`}
+                        </div>
+                        <p class="text-xs text-neutral-600 leading-relaxed">${p.desc}</p>
+                        <div class="flex items-center justify-between border-y border-neutral-100 py-3">
+                            <div>
+                                <div class="text-xs font-black">주문 수량</div>
+                                <div class="text-[11px] text-neutral-400">최소 주문수량 ${p.minQty}개 · 재고 ${p.stock}개</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="adjustDetailQty(-1)" class="w-8 h-8 rounded-xl bg-neutral-100 hover:bg-neutral-200 font-black text-sm">-</button>
+                                <span id="detailQtyDisplay" class="w-8 text-center text-sm font-black">${p.minQty}</span>
+                                <button type="button" onclick="adjustDetailQty(1)" class="w-8 h-8 rounded-xl bg-neutral-100 hover:bg-neutral-200 font-black text-sm">+</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-black">
+                            <span>총 상품 금액 (${p.minQty}개)</span>
+                            <span id="detailTotalPriceDisplay" class="text-base">${formatPrice(unitMemberPrice * p.minQty)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button type="button" onclick="addDetailToCart()" class="py-3.5 rounded-2xl border border-black text-xs font-black hover:bg-neutral-50">장바구니 담기</button>
+                            <button type="button" onclick="buyDetailNowDirect()" class="py-3.5 rounded-2xl bg-black text-white text-xs font-black hover:bg-neutral-800">바로 선물하기</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('productDetailModal').classList.remove('hidden');
+        }
+
+        function adjustDetailQty(delta) {
+            const p = PRODUCTS.find(item => item.id === state.detailProductId);
+            if (!p) return;
+            const nextQty = state.detailQty + delta;
+            if (nextQty < p.minQty) {
+                showToast(`해당 상품의 최소 주문수량은 ${p.minQty}개입니다.`);
+                return;
+            }
+            if (nextQty > p.stock) {
+                showToast(`현재 구매 가능한 최대 재고는 ${p.stock}개입니다.`);
+                return;
+            }
+            state.detailQty = nextQty;
+            const tier = getCurrentGradeTier();
+            const unitPrice = state.isLoggedIn ? Math.round(p.price * (1 - tier.discountRate / 100)) : p.price;
+            const qtyEl = document.getElementById('detailQtyDisplay');
+            const totalEl = document.getElementById('detailTotalPriceDisplay');
+            if (qtyEl) qtyEl.textContent = state.detailQty;
+            if (totalEl) {
+                totalEl.previousElementSibling.textContent = `총 상품 금액 (${state.detailQty}개)`;
+                totalEl.textContent = formatPrice(unitPrice * state.detailQty);
+            }
+        }
+
+        function addDetailToCart() {
+            const p = PRODUCTS.find(item => item.id === state.detailProductId);
+            if (!p) return;
+            addToCart(p.id, state.detailQty);
+            closeProductDetail();
+        }
+
+        function buyDetailNowDirect() {
+            const p = PRODUCTS.find(item => item.id === state.detailProductId);
+            if (!p) return;
+            state.cart = [{ productId: p.id, qty: state.detailQty }];
+            updateHeaderBadges();
+            closeProductDetail();
+            openCheckoutFromCart();
+        }
+
+        function closeProductDetail() {
+            document.getElementById('productDetailModal').classList.add('hidden');
+        }
+
+        function toggleWishlist(id) {
+            if (state.wishlist.includes(id)) {
+                state.wishlist = state.wishlist.filter(x => x !== id);
+                showToast('관심 선물에서 해제되었습니다.');
+            } else {
+                state.wishlist.push(id);
+                if (state.isLoggedIn) {
+                    showToast('❤️ 마이페이지 관심 선물에 저장되었습니다.');
+                } else {
+                    showToast('❤️ 게스트 임시 관심목록에 담겼습니다! 가입 시 계정에 영구 보관됩니다.');
+                }
+            }
+            updateHeaderBadges();
+            if (state.currentTab === 'recommend') renderProducts();
+            else if (state.currentTab === 'best') renderBest();
+            else if (state.currentTab === 'fast') renderFast();
+            else if (state.currentTab === 'luxury') renderLuxury();
+            else if (state.currentTab === 'shop') renderShop();
+            else if (state.currentTab === 'mypage') renderMypage();
+        }
+
+        function renderRecentViewedWidget() {
+            const countBadge = document.getElementById('recentCountBadge');
+            const popoverCount = document.getElementById('recentPopoverCount');
+            const listEl = document.getElementById('recentViewedList');
+            if (countBadge) countBadge.textContent = state.recentViewed.length;
+            if (popoverCount) popoverCount.textContent = state.recentViewed.length;
+            if (!listEl) return;
+
+            if (!state.recentViewed.length) {
+                listEl.innerHTML = `<div class="py-6 text-center text-[11px] text-neutral-400">최근 본 상품이 없습니다.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = state.recentViewed.map(id => {
+                const p = PRODUCTS.find(x => x.id === id);
+                if (!p) return '';
+                return `
+                    <div onclick="openProductDetail(${p.id}); document.getElementById('recentViewedPopover').classList.add('hidden');" class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-neutral-100 cursor-pointer">
+                        <img src="${p.img}" onerror="handleImgFallback(this)" class="w-11 h-11 rounded-lg object-cover">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[11px] font-black truncate">${p.name}</div>
+                            <div class="text-[10px] text-neutral-500 font-bold">${formatPrice(p.price)}</div>
+                        </div>
+                        <span class="text-[10px] font-black text-neutral-400">보기 ›</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleRecentViewedPopover() {
+            renderRecentViewedWidget();
+            document.getElementById('recentViewedPopover')?.classList.toggle('hidden');
+        }
+
+        function clearRecentViewed() {
+            state.recentViewed = [];
+            renderRecentViewedWidget();
+            if (state.currentTab === 'mypage' && state.mypageSubTab === 'recent') renderMypage();
+            showToast('최근 본 상품 목록이 초기화되었습니다.');
+        }
+
+        function openSearchModal() {
+            document.getElementById('searchModal').classList.remove('hidden');
+            const input = document.getElementById('searchInput');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+            handleSearchInput();
+        }
+
+        function closeSearchModal() {
+            document.getElementById('searchModal').classList.add('hidden');
+        }
+
+        function quickSearchKeyword(kw) {
+            const input = document.getElementById('searchInput');
+            if (input) input.value = kw;
+            handleSearchInput();
+        }
+
+        function handleSearchInput() {
+            const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            const results = q
+                ? PRODUCTS.filter(p => {
+                    const hay = `${p.name} ${p.brand} ${p.category} ${p.modelCode} ${p.recipient} ${p.tags || ''}`.toLowerCase();
+                    return hay.includes(q);
+                })
+                : PRODUCTS.slice().sort((a, b) => b.wishCount - a.wishCount).slice(0, 10);
+
+            const container = document.getElementById('searchResultsList');
+            if (!container) return;
+            container.innerHTML = results.length
+                ? results.map(p => `
+                    <div onclick="closeSearchModal(); openProductDetail(${p.id});" class="flex items-center gap-3 p-2 rounded-2xl hover:bg-neutral-100 cursor-pointer">
+                        <img src="${p.img}" onerror="handleImgFallback(this)" class="w-12 h-12 rounded-xl object-cover">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[10px] font-black text-neutral-400">${p.brand} · ${p.category} · ${p.modelCode}</div>
+                            <div class="text-xs font-black truncate">${p.name}</div>
+                            <div class="text-xs font-bold text-neutral-700">${formatPrice(p.price)} ${p.minQty > 1 ? `<span class="text-[10px] text-neutral-400">(최소 ${p.minQty}개)</span>` : ''}</div>
+                        </div>
+                    </div>
+                `).join('')
+                : `<div class="py-8 text-center text-xs text-neutral-400">검색 결과가 없습니다.</div>`;
+        }
+
+        function toggleAllMenuDrawer() {
+            const drawer = document.getElementById('allMenuDrawer');
+            if (!drawer) return;
+            const willOpen = drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden');
+            if (willOpen) selectDrawerCategory(0);
+        }
+
+        function selectDrawerCategory(idx) {
+            const left = document.getElementById('drawerLeftRail');
+            const right = document.getElementById('drawerRightPanel');
+            if (!left || !right) return;
+            left.innerHTML = DRAWER_CATEGORIES.map((c, i) => `
+                <button type="button" onclick="selectDrawerCategory(${i})" class="w-full text-left px-4 py-3.5 text-xs font-black ${i === idx ? 'bg-white text-black' : 'text-neutral-500'}">
+                    ${c.name}
+                </button>
+            `).join('');
+            const cat = DRAWER_CATEGORIES[idx];
+            right.innerHTML = `
+                <div class="text-xs font-black pb-2 border-b border-neutral-100">${cat.name}</div>
+                ${cat.items.map(sub => `
+                    <button type="button" onclick="toggleAllMenuDrawer(); quickFilterCategory('${cat.filterVal}')" class="w-full text-left py-2.5 text-xs text-neutral-700 hover:text-black font-bold">
+                        ${sub}
+                    </button>
+                `).join('')}
+            `;
+        }
+
+        // ==========================================
+        // 7. 장바구니, 결제수단 선택 & 적립금 자동 전액 적용
+        // ==========================================
+        function addToCart(productId, qty = null) {
+            const p = PRODUCTS.find(x => x.id === productId);
+            if (!p) return;
+            const addQty = qty !== null ? Math.max(qty, p.minQty) : p.minQty;
+            const existing = state.cart.find(c => c.productId === productId);
+            if (existing) existing.qty += addQty;
+            else state.cart.push({ productId, qty: addQty });
+            updateHeaderBadges();
+            renderCartDrawer();
+            showToast(`🛍️ ${p.name} (${addQty}개) 장바구니에 담았습니다.`);
+        }
+
+        function toggleCartDrawer() {
+            const drawer = document.getElementById('cartDrawer');
+            if (!drawer) return;
+            drawer.classList.toggle('hidden');
+            if (!drawer.classList.contains('hidden')) renderCartDrawer();
+        }
+
+        function renderCartDrawer() {
+            const container = document.getElementById('cartItemsContainer');
+            const guestNotice = document.getElementById('cartGuestNotice');
+            if (guestNotice) {
+                guestNotice.classList.toggle('hidden', state.isLoggedIn);
+                if (!state.isLoggedIn) {
+                    const subtotalPreview = state.cart.reduce((s, item) => {
+                        const prod = PRODUCTS.find(x => x.id === item.productId);
+                        return s + (prod ? prod.price * item.qty : 0);
+                    }, 0);
+                    const estGradeSave = Math.round(subtotalPreview * 0.01);
+                    const totalPotentialSave = 5000 + 3000 + 3000 + estGradeSave;
+                    guestNotice.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-black text-amber-950">💡 지금 3초 가입 시 최대 ${totalPotentialSave.toLocaleString()}원 즉시 절약!</div>
+                                <div class="text-[10px] text-amber-800 mt-0.5">웰컴쿠폰 5,000원 + 적립금 3,000P + 무료배송 3,000원 + 등급할인</div>
+                            </div>
+                            <button type="button" onclick="toggleCartDrawer(); openAuthModal('signup');" class="px-2.5 py-1.5 rounded-lg bg-black text-white text-[10px] font-black shrink-0">즉시 가입</button>
+                        </div>
+                    `;
+                }
+            }
+
+            if (!state.cart.length) {
+                container.innerHTML = `<div class="py-16 text-center text-xs text-neutral-400">장바구니에 담긴 선물이 없습니다.</div>`;
+                document.getElementById('cartShippingFeeText').textContent = '0원';
+                document.getElementById('cartTotalAmountText').textContent = '0원';
+                return;
+            }
+
+            let subtotal = 0;
+            container.innerHTML = state.cart.map(item => {
+                const p = PRODUCTS.find(x => x.id === item.productId);
+                if (!p) return '';
+                subtotal += p.price * item.qty;
+                return `
+                    <div class="flex items-center gap-3 border border-neutral-200 rounded-2xl p-3">
+                        <img src="${p.img}" onerror="handleImgFallback(this)" class="w-14 h-14 rounded-xl object-cover">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[10px] font-black text-neutral-400">${p.brand} · 최소 ${p.minQty}개 · 개당 ${formatPrice(p.price)}</div>
+                            <div class="text-xs font-black truncate">${p.name}</div>
+                            <div class="text-xs font-bold mt-0.5">${formatPrice(p.price * item.qty)}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs font-black">
+                            <button type="button" onclick="changeCartQty(${p.id}, -1)" class="w-6 h-6 rounded-lg bg-neutral-100">-</button>
+                            <span>${item.qty}</span>
+                            <button type="button" onclick="changeCartQty(${p.id}, 1)" class="w-6 h-6 rounded-lg bg-neutral-100">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const shipping = state.isLoggedIn ? 0 : 3000;
+            document.getElementById('cartShippingFeeText').textContent = shipping === 0 ? '무료배송 (회원혜택)' : formatPrice(shipping);
+            document.getElementById('cartTotalAmountText').textContent = formatPrice(subtotal + shipping);
+        }
+
+        function changeCartQty(productId, delta) {
+            const idx = state.cart.findIndex(c => c.productId === productId);
+            if (idx === -1) return;
+            const p = PRODUCTS.find(x => x.id === productId);
+            const nextQty = state.cart[idx].qty + delta;
+            if (delta < 0 && p && nextQty > 0 && nextQty < p.minQty) {
+                showToast(`최소 주문수량(${p.minQty}개) 미만으로 내려가 장바구니에서 삭제되었습니다.`);
+                state.cart.splice(idx, 1);
+            } else if (nextQty <= 0) {
+                state.cart.splice(idx, 1);
+            } else if (p && nextQty > p.stock) {
+                showToast(`현재 구매 가능한 최대 재고는 ${p.stock}개입니다.`);
+                return;
+            } else {
+                state.cart[idx].qty = nextQty;
+            }
+            updateHeaderBadges();
+            renderCartDrawer();
+        }
+
+        function selectPaymentMethod(method) {
+            state.selectedPaymentMethod = method;
+            document.querySelectorAll('.pay-method-btn').forEach(btn => {
+                const active = btn.dataset.pay === method;
+                btn.className = active
+                    ? 'pay-method-btn py-2.5 px-2 rounded-xl border-2 border-black bg-neutral-900 text-white font-black text-[11px]'
+                    : 'pay-method-btn py-2.5 px-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 font-bold text-[11px] hover:border-black';
+            });
+            const guideEl = document.getElementById('paymentMethodGuide');
+            if (guideEl) guideEl.textContent = PAYMENT_METHOD_GUIDES[method] || '';
+        }
+
+        function getMaxApplicablePoints() {
+            if (!state.isLoggedIn || state.points <= 0) return 0;
+            const subtotal = state.cart.reduce((sum, item) => {
+                const p = PRODUCTS.find(x => x.id === item.productId);
+                return sum + (p ? p.price * item.qty : 0);
+            }, 0);
+            const tier = getCurrentGradeTier();
+            const gradeDiscount = tier ? Math.round(subtotal * (tier.discountRate / 100)) : 0;
+            const couponDiscount = Number(document.getElementById('checkoutCouponSelect')?.value || 0);
+            const payableAfterCoupon = Math.max(0, subtotal - gradeDiscount - couponDiscount);
+            return Math.min(state.points, payableAfterCoupon);
+        }
+
+        function applyAllCheckoutPoints() {
+            const input = document.getElementById('checkoutUsePointsInput');
+            if (!input) return;
+            input.value = getMaxApplicablePoints();
+            recalcCheckoutTotal();
+        }
+
+        function clearCheckoutPoints() {
+            const input = document.getElementById('checkoutUsePointsInput');
+            if (!input) return;
+            input.value = 0;
+            recalcCheckoutTotal();
+        }
+
+        function openCheckoutFromCart() {
+            if (!state.cart.length) {
+                showToast('결제할 상품을 먼저 장바구니에 담아주세요.');
+                return;
+            }
+            document.getElementById('cartDrawer')?.classList.add('hidden');
+            const couponSel = document.getElementById('checkoutCouponSelect');
+            couponSel.innerHTML = `<option value="0">쿠폰 선택 안 함</option>` + state.coupons.map((c) => `<option value="${c.amount}">${c.name} (-${formatPrice(c.amount)})</option>`).join('');
+            document.getElementById('checkoutAvailPoints').textContent = state.points.toLocaleString();
+            const pointsInput = document.getElementById('checkoutUsePointsInput');
+            pointsInput.disabled = !state.isLoggedIn;
+            pointsInput.value = getMaxApplicablePoints();
+            selectPaymentMethod(state.selectedPaymentMethod);
+            document.getElementById('checkoutModal').classList.remove('hidden');
+            recalcCheckoutTotal();
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModal').classList.add('hidden');
+        }
+
+        function recalcCheckoutTotal() {
+            const subtotal = state.cart.reduce((sum, item) => {
+                const p = PRODUCTS.find(x => x.id === item.productId);
+                return sum + (p ? p.price * item.qty : 0);
+            }, 0);
+
+            const tier = state.isLoggedIn ? getCurrentGradeTier() : null;
+            const gradeDiscount = tier ? Math.round(subtotal * (tier.discountRate / 100)) : 0;
+            const couponDiscount = Number(document.getElementById('checkoutCouponSelect')?.value || 0);
+            const maxPts = Math.min(state.points, Math.max(0, subtotal - gradeDiscount - couponDiscount));
+            const inputEl = document.getElementById('checkoutUsePointsInput');
+            let usePts = Math.max(0, Number(inputEl?.value || 0));
+            if (usePts > maxPts) {
+                usePts = maxPts;
+                if (inputEl) inputEl.value = usePts;
+            }
+            const shipping = state.isLoggedIn ? 0 : 3000;
+            const finalTotal = Math.max(0, subtotal - gradeDiscount - couponDiscount - usePts + shipping);
+
+            document.getElementById('checkoutSubtotalText').textContent = formatPrice(subtotal);
+            document.getElementById('checkoutGradeName').textContent = tier ? `LV.${tier.level} ${tier.name} ${tier.discountRate}%` : '게스트 0%';
+            document.getElementById('checkoutGradeDiscountText').textContent = `-${formatPrice(gradeDiscount + couponDiscount + usePts)}`;
+            document.getElementById('checkoutShippingText').textContent = shipping === 0 ? '무료배송' : formatPrice(shipping);
+            document.getElementById('checkoutFinalTotalText').textContent = formatPrice(finalTotal);
+            return { subtotal, finalTotal, usePts };
+        }
+
+        function completeCheckout() {
+            const { finalTotal, usePts } = recalcCheckoutTotal();
+            const cardMsg = document.getElementById('giftCardMessageInput')?.value.trim() || '소중한 마음을 담아 선물을 보냅니다.';
+            const firstItem = state.cart[0];
+            const prod = PRODUCTS.find(p => p.id === firstItem.productId) || PRODUCTS[0];
+
+            state.orders.unshift({
+                id: 'ORD-20261204-' + Math.floor(1000 + Math.random() * 9000),
+                date: '2026.12.04',
+                productId: prod.id,
+                name: state.cart.length > 1 ? `${prod.name} (${firstItem.qty}개) 외 ${state.cart.length - 1}건` : `${prod.name} (${firstItem.qty}개)`,
+                price: finalTotal,
+                payMethod: state.selectedPaymentMethod,
+                status: '선물포장 준비중',
+                cardMsg,
+                claimStatus: null
+            });
+
+            if (state.isLoggedIn) {
+                const tier = getCurrentGradeTier();
+                const earnedPts = Math.round(finalTotal * (tier.pointRate / 100));
+                state.points = Math.max(0, state.points - usePts) + earnedPts;
+                state.onlinePurchaseAmount += finalTotal;
+                state.recentPurchaseScore += 50000;
+                state.paymentScore += 30000;
+                showToast(`🎉 [${state.selectedPaymentMethod}] 결제 완료! 적립금 +${earnedPts.toLocaleString()}P 지급`);
+            } else {
+                showToast(`🎉 [${state.selectedPaymentMethod}] 비회원 선물 주문이 완료되었습니다!`);
+            }
+
+            state.cart = [];
+            updateHeaderBadges();
+            closeCheckoutModal();
+            switchTab('mypage');
+        }
+
+        function toggleMessageHelper() {
+            const panel = document.getElementById('messageHelperPanel');
+            if (!panel) return;
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) renderMessageSuggestions();
+        }
+
+        function renderMessageSuggestions() {
+            const target = document.getElementById('msgTargetSelect')?.value || '연인';
+            const tone = document.getElementById('msgToneSelect')?.value || '감동';
+            const list = (CARD_MESSAGE_TEMPLATES[target] && CARD_MESSAGE_TEMPLATES[target][tone]) || [];
+            const container = document.getElementById('msgSuggestionsList');
+            if (!container) return;
+            container.innerHTML = list.map(txt => `
+                <button type="button" onclick="applyCardMessageSuggestion('${txt.replace(/'/g, "\\'")}')" class="w-full text-left p-2 rounded-lg bg-rose-50/60 hover:bg-rose-100 text-[11px] text-neutral-800 leading-snug transition">
+                    “${txt}”
+                </button>
+            `).join('');
+        }
+
+        function applyCardMessageSuggestion(txt) {
+            const input = document.getElementById('giftCardMessageInput');
+            if (input) {
+                input.value = txt;
+                updateCardCharCount();
+            }
+        }
+
+        function updateCardCharCount() {
+            const len = (document.getElementById('giftCardMessageInput')?.value || '').length;
+            const el = document.getElementById('cardCharCount');
+            if (el) el.textContent = len;
+        }
+
+        function openAddressSearchModal() {
+            const list = document.getElementById('sampleAddressList');
+            if (list) {
+                list.innerHTML = SAMPLE_ADDRESSES.map(addr => `
+                    <button type="button" onclick="selectSampleAddress('${addr}')" class="w-full text-left p-3 rounded-xl border border-neutral-200 hover:border-black text-xs font-bold">
+                        ${addr}
+                    </button>
+                `).join('');
+            }
+            document.getElementById('addressSearchModal').classList.remove('hidden');
+        }
+
+        function closeAddressSearchModal() {
+            document.getElementById('addressSearchModal').classList.add('hidden');
+        }
+
+        function selectSampleAddress(addr) {
+            const input = document.getElementById('checkoutAddress');
+            if (input) input.value = addr;
+            closeAddressSearchModal();
+        }
+
+        // ==========================================
+        // 8. 100% 당첨 혜택 (룰렛 & 카드 짝맞추기) & 9단계 등급 모달
+        // ==========================================
+        function openBenefitModal(tab = 'roulette') {
+            document.getElementById('benefitModal').classList.remove('hidden');
+            switchBenefitTab(tab);
+        }
+
+        function closeBenefitModal() {
+            document.getElementById('benefitModal').classList.add('hidden');
+        }
+
+        function switchBenefitTab(tab) {
+            document.getElementById('benefitPanel-roulette').classList.toggle('hidden', tab !== 'roulette');
+            document.getElementById('benefitPanel-memory').classList.toggle('hidden', tab !== 'memory');
+            document.getElementById('benefitTab-roulette').className = tab === 'roulette' ? 'py-2 rounded-lg bg-white shadow-2xs' : 'py-2 rounded-lg text-neutral-500';
+            document.getElementById('benefitTab-memory').className = tab === 'memory' ? 'py-2 rounded-lg bg-white shadow-2xs' : 'py-2 rounded-lg text-neutral-500';
+            if (tab === 'memory') initMemoryGame();
+        }
+
+        function spinRoulette() {
+            const rewards = [1000, 2000, 3000, 5000, 10000];
+            const won = rewards[Math.floor(Math.random() * rewards.length)];
+
+            if (!state.isLoggedIn) {
+                if (state.guestRouletteTried) {
+                    showToast(`이미 체험 당첨된 ${state.guestPendingRoulettePts.toLocaleString()}P가 대기 중입니다! 가입 후 즉시 받으세요.`);
+                    closeBenefitModal();
+                    openAuthModal('signup');
+                    return;
+                }
+                state.guestRouletteTried = true;
+                state.guestPendingRoulettePts = won;
+                document.getElementById('rouletteResultText').innerHTML = `
+                    🎊 게스트 1회 무료 체험 당첨: <strong>${won.toLocaleString()}P</strong>!<br>
+                    <button type="button" onclick="closeBenefitModal(); openAuthModal('signup');" class="mt-2 px-3.5 py-1.5 rounded-lg bg-kream-green text-white text-xs font-black">지금 가입하고 ${won.toLocaleString()}P 즉시 수령하기 →</button>
+                `;
+                showToast(`🎡 게스트 체험 룰렛 ${won.toLocaleString()}P 당첨! 회원가입 시 즉시 지급됩니다.`);
+                return;
+            }
+
+            state.points += won;
+            document.getElementById('rouletteResultText').textContent = `🎊 축하합니다! ${won.toLocaleString()}P 즉시 적립 완료!`;
+            updateHeaderBadges();
+            if (state.currentTab === 'mypage') renderMypage();
+            showToast(`🎡 행운 룰렛 ${won.toLocaleString()}P 당첨!`);
+        }
+
+        let memoryCards = [];
+        let flippedIndices = [];
+        let matchedPairs = 0;
+
+        function initMemoryGame() {
+            const icons = ['🎁', '💝', '🧴', '🎁', '💝', '🧴'].sort(() => Math.random() - 0.5);
+            memoryCards = icons.map((icon, idx) => ({ idx, icon, flipped: false, matched: false }));
+            flippedIndices = [];
+            matchedPairs = 0;
+            renderMemoryBoard();
+        }
+
+        function renderMemoryBoard() {
+            const board = document.getElementById('memoryBoard');
+            if (!board) return;
+            board.innerHTML = memoryCards.map(c => `
+                <button type="button" onclick="flipMemoryCard(${c.idx})" class="h-20 rounded-2xl text-2xl font-black flex items-center justify-center transition ${c.flipped || c.matched ? 'bg-neutral-900 text-white' : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-400'}">
+                    ${c.flipped || c.matched ? c.icon : '?'}
+                </button>
+            `).join('');
+        }
+
+        function flipMemoryCard(idx) {
+            if (!state.isLoggedIn) {
+                showToast('미니게임 포인트 적립은 로그인 후 참여 가능합니다.');
+                closeBenefitModal();
+                openAuthModal('login');
+                return;
+            }
+            const card = memoryCards[idx];
+            if (!card || card.flipped || card.matched || flippedIndices.length >= 2) return;
+            card.flipped = true;
+            flippedIndices.push(idx);
+            renderMemoryBoard();
+
+            if (flippedIndices.length === 2) {
+                const [a, b] = flippedIndices;
+                if (memoryCards[a].icon === memoryCards[b].icon) {
+                    memoryCards[a].matched = true;
+                    memoryCards[b].matched = true;
+                    flippedIndices = [];
+                    matchedPairs += 1;
+                    if (matchedPairs === 3) {
+                        state.points += 3000;
+                        updateHeaderBadges();
+                        showToast('🎉 모든 기프트 짝맞추기 성공! +3,000P가 적립되었습니다.');
+                    }
+                } else {
+                    setTimeout(() => {
+                        memoryCards[a].flipped = false;
+                        memoryCards[b].flipped = false;
+                        flippedIndices = [];
+                        renderMemoryBoard();
+                    }, 600);
+                }
+            }
+        }
+
+        function openGradeBenefitModal() {
+            const body = document.getElementById('gradeBenefitBody');
+            const currentTier = getCurrentGradeTier();
+            const score = calculateGradeScore();
+
+            const scoreBox = state.isLoggedIn ? `
+                <div class="bg-neutral-900 text-white rounded-2xl p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-black text-kakao-yellow">현재 내 등급: LV.${currentTier.level} ${currentTier.name}</span>
+                        <span class="font-black">${score.toLocaleString()}점</span>
+                    </div>
+                    <div class="text-[11px] text-neutral-300">
+                        온라인 구매 실적(${state.onlinePurchaseAmount.toLocaleString()}) + 최근구매점수(${state.recentPurchaseScore.toLocaleString()}) + 결제점수(${state.paymentScore.toLocaleString()}) + 포인트×10(${(state.points * 10).toLocaleString()})
+                    </div>
+                    <button type="button" onclick="claimGradeMonthlyBenefit()" class="w-full mt-2 bg-white text-black font-black py-2.5 rounded-xl hover:bg-neutral-200">
+                        🎁 내 등급 정기 적립금 (+${currentTier.monthlyPoint.toLocaleString()}P) &amp; 쿠폰팩 받기
+                    </button>
+                </div>
+            ` : `
+                <div class="bg-neutral-100 rounded-2xl p-4 flex items-center justify-between">
+                    <span class="font-bold text-neutral-700">로그인하시면 내 등급 점수와 혜택을 바로 확인하실 수 있습니다.</span>
+                    <button type="button" onclick="closeGradeBenefitModal(); openAuthModal('login');" class="bg-black text-white font-black px-3.5 py-2 rounded-xl whitespace-nowrap">로그인</button>
+                </div>
+            `;
+
+            const rows = GRADE_TIERS.map(t => `
+                <div class="border ${state.isLoggedIn && currentTier.level === t.level ? 'border-black bg-neutral-50' : 'border-neutral-200'} rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                        <div class="font-black">LV.${t.level} ${t.name} <span class="text-[10px] font-normal text-neutral-400">(${t.minScore.toLocaleString()}점 이상)</span></div>
+                        <div class="text-[11px] text-neutral-500 mt-0.5">상시 ${t.discountRate}% 할인 · +${t.pointRate}% 적립 · ${t.couponDesc}</div>
+                    </div>
+                    <div class="text-right font-black text-kream-green">+${t.monthlyPoint.toLocaleString()}P</div>
+                </div>
+            `).join('');
+
+            body.innerHTML = scoreBox + `<div class="space-y-2">${rows}</div>`;
+            document.getElementById('gradeBenefitModal').classList.remove('hidden');
+        }
+
+        function closeGradeBenefitModal() {
+            document.getElementById('gradeBenefitModal').classList.add('hidden');
+        }
+
+        function claimGradeMonthlyBenefit() {
+            const tier = getCurrentGradeTier();
+            if (!tier) return;
+            if (state.claimedGradeLevel === tier.level) {
+                showToast(`이번 달 LV.${tier.level} ${tier.name} 등급 혜택을 이미 수령하셨습니다.`);
+                return;
+            }
+            state.claimedGradeLevel = tier.level;
+            state.points += tier.monthlyPoint;
+            state.coupons.push({ name: `LV.${tier.level} ${tier.name} 정기 쿠폰`, amount: tier.level * 5000 });
+            updateHeaderBadges();
+            openGradeBenefitModal();
+            if (state.currentTab === 'mypage') renderMypage();
+            showToast(`👑 LV.${tier.level} ${tier.name} 정기 적립금 +${tier.monthlyPoint.toLocaleString()}P와 쿠폰팩이 발급되었습니다!`);
+        }
+
+        // ==========================================
+        // 9. 로그인 / 회원가입 & 추천인 코드 연동
+        // ==========================================
+        function openAuthModal(mode = 'login') {
+            document.getElementById('authModal').classList.remove('hidden');
+            switchAuthTab(mode);
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+        }
+
+        function switchAuthTab(mode) {
+            const isLogin = mode === 'login';
+            document.getElementById('authLoginForm').classList.toggle('hidden', !isLogin);
+            document.getElementById('authSignupForm').classList.toggle('hidden', isLogin);
+            document.getElementById('authTab-login').className = isLogin ? 'py-2 rounded-lg bg-white text-black shadow-2xs' : 'py-2 rounded-lg text-neutral-500';
+            document.getElementById('authTab-signup').className = !isLogin ? 'py-2 rounded-lg bg-white text-black shadow-2xs' : 'py-2 rounded-lg text-neutral-500';
+        }
+
+        function completeUserLogin(name, isNewSignup = false, referralCodeUsed = '') {
+            state.isLoggedIn = true;
+            state.userName = name || '김서연';
+            state.referralCode = `GIFT-${state.userName.slice(0, 3).toUpperCase()}72`;
+            if (state.points === 0) state.points = 3000;
+            let bonusMsg = '';
+            if (state.guestPendingRoulettePts > 0) {
+                state.points += state.guestPendingRoulettePts;
+                bonusMsg = ` + 체험 룰렛 당첨금 ${state.guestPendingRoulettePts.toLocaleString()}P`;
+                state.guestPendingRoulettePts = 0;
+            }
+            if (state.onlinePurchaseAmount === 0) {
+                state.onlinePurchaseAmount = 139000;
+                state.recentPurchaseScore = 50000;
+                state.paymentScore = 30000;
+            }
+            if (!state.coupons.length) {
+                state.coupons = [{ name: '신규가입 웰컴 할인쿠폰', amount: 5000 }];
+            }
+            if (referralCodeUsed) {
+                state.appliedReferralCode = referralCodeUsed;
+                state.coupons.push({ name: `친구초대 리워드 쿠폰 (${referralCodeUsed})`, amount: 5000 });
+            }
+            closeAuthModal();
+            updateHeaderBadges();
+            if (state.currentTab === 'mypage') renderMypage();
+            showToast(referralCodeUsed
+                ? `🎉 가입 축하 + 추천인(${referralCodeUsed}) 5,000원 쿠폰${bonusMsg} 지급 완료!`
+                : (isNewSignup
+                    ? `🎉 ${state.userName}님 가입 완료! 3,000P + 5,000원 쿠폰${bonusMsg}이 지급되었습니다.`
+                    : `🎉 ${state.userName}님 환영합니다! 정회원 등급 혜택${bonusMsg}이 적용되었습니다.`));
+        }
+
+        function loginWithSocial(providerName) {
+            completeUserLogin(providerName, false);
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmailInput')?.value.trim() || '';
+            const derivedName = email.includes('@') ? email.split('@')[0] : (email || '김서연');
+            completeUserLogin(derivedName, false);
+        }
+
+        function handleSignupSubmit(e) {
+            e.preventDefault();
+            const nameVal = document.getElementById('signupNameInput')?.value.trim() || '김서연';
+            const refVal = (document.getElementById('signupReferralInput')?.value || '').trim().toUpperCase();
+            completeUserLogin(nameVal, true, refVal);
+        }
+
+        function logoutUser() {
+            state.isLoggedIn = false;
+            state.userName = '게스트';
+            state.points = 0;
+            state.coupons = [];
+            state.claimedGradeLevel = 0;
+            updateHeaderBadges();
+            if (state.currentTab === 'mypage') renderMypage();
+            showToast('로그아웃되어 게스트 모드로 전환되었습니다.');
+        }
+
+        // ==========================================
+        // 10. 마이페이지 & 친구초대·추천인 리워드 시스템 & 반품·교환 사유
+        // ==========================================
+        function copyTextToClipboard(text, successMsg) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function copyMyReferralCode() {
+            if (!state.isLoggedIn) {
+                showToast('로그인 후 나만의 추천인 코드를 발급받으실 수 있습니다.');
+                openAuthModal('login');
+                return;
+            }
+            copyTextToClipboard(state.referralCode, `📋 내 추천인 코드 [${state.referralCode}]가 복사되었습니다!`);
+        }
+
+        function copyMyReferralLink() {
+            if (!state.isLoggedIn) {
+                showToast('로그인 후 전용 초대 링크를 복사하실 수 있습니다.');
+                openAuthModal('login');
+                return;
+            }
+            const shareUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(state.referralCode)}`;
+            copyTextToClipboard(shareUrl, '🔗 친구 초대 전용 링크가 클립보드에 복사되었습니다!');
+        }
+
+        function applyFriendReferralCode() {
+            if (!state.isLoggedIn) {
+                showToast('추천인 코드 등록 및 쿠폰 수령은 로그인 후 가능합니다.');
+                openAuthModal('login');
+                return;
+            }
+            if (state.appliedReferralCode) {
+                showToast(`이미 추천인 코드(${state.appliedReferralCode}) 혜택을 수령하셨습니다.`);
+                return;
+            }
+            const rawInput = (document.getElementById('referralInputBox')?.value || '').trim();
+            if (!rawInput) {
+                showToast('전달받은 추천인 코드 또는 초대 링크를 입력해 주세요.');
+                return;
+            }
+            let extractedCode = rawInput.toUpperCase();
+            if (rawInput.includes('ref=')) {
+                const match = rawInput.match(/ref=([^&\s]+)/i);
+                if (match && match[1]) extractedCode = decodeURIComponent(match[1]).toUpperCase();
+            }
+            if (extractedCode === state.referralCode) {
+                showToast('본인의 추천인 코드는 등록할 수 없습니다.');
+                return;
+            }
+            state.appliedReferralCode = extractedCode;
+            state.coupons.push({ name: `친구초대 웰컴 쿠폰 (${extractedCode})`, amount: 5000 });
+            updateHeaderBadges();
+            renderMypage();
+            showToast(`🎁 추천인 코드 [${extractedCode}] 등록 완료! 5,000원 할인 쿠폰이 지급되었습니다.`);
+        }
+
+        function simulateFriendInviteSuccess() {
+            if (!state.isLoggedIn) {
+                showToast('로그인 후 친구 초대 리워드를 받으실 수 있습니다.');
+                openAuthModal('login');
+                return;
+            }
+            const sampleFriends = ['이하은', '최도윤', '정수빈', '강민재', '윤서아'];
+            const randomFriend = sampleFriends[Math.floor(Math.random() * sampleFriends.length)];
+            const today = '2026.12.04';
+            state.points += 3000;
+            state.coupons.push({ name: `친구초대 성공 리워드 쿠폰 (${randomFriend}님 가입)`, amount: 5000 });
+            state.referralHistory.unshift({ friendName: randomFriend, date: today, reward: '5,000원 쿠폰 + 3,000P' });
+            updateHeaderBadges();
+            renderMypage();
+            showToast(`🎊 ${randomFriend}님이 내 초대 링크로 가입! 5,000원 쿠폰 + 3,000P가 즉시 지급되었습니다.`);
+        }
+
+        function renderMypage() {
+            const tier = getCurrentGradeTier();
+            const score = calculateGradeScore();
+            document.getElementById('myGradeBadge').textContent = state.isLoggedIn ? `LV.${tier.level} ${tier.name}` : 'LV.1 BRONZE (GUEST)';
+            document.getElementById('myUserName').textContent = state.isLoggedIn ? `${state.userName}님` : '게스트 고객님';
+            document.getElementById('myGradeFormulaSummary').textContent = state.isLoggedIn
+                ? `등급 산정 공식: 구매실적(${state.onlinePurchaseAmount.toLocaleString()}) + 최근구매(${state.recentPurchaseScore.toLocaleString()}) + 결제점수(${state.paymentScore.toLocaleString()}) + 포인트×10(${(state.points * 10).toLocaleString()})`
+                : '등급 산정 공식: 온라인 구매 실적 + 최근구매점수 + 결제점수 + (포인트×10)';
+            document.getElementById('myPointsDisplay').textContent = `${state.points.toLocaleString()}P`;
+            document.getElementById('myCouponsDisplay').textContent = `${state.coupons.length}장`;
+            document.getElementById('myWishOrderDisplay').textContent = `${state.wishlist.length}개 / ${state.orders.length}건`;
+            document.getElementById('myGradeScoreDisplay').textContent = `${score.toLocaleString()}점`;
+
+            const authBtn = document.getElementById('myAuthActionBtn');
+            authBtn.textContent = state.isLoggedIn ? '로그아웃' : '로그인 / 회원가입';
+            authBtn.onclick = state.isLoggedIn ? logoutUser : () => openAuthModal('login');
+
+            switchMypageSubTab(state.mypageSubTab);
+        }
+
+        function switchMypageSubTab(sub) {
+            state.mypageSubTab = sub;
+            ['orders', 'referral', 'wishlist', 'recent', 'inquiries', 'trials', 'reviews'].forEach(k => {
+                const btn = document.getElementById(`mySubBtn-${k}`);
+                if (btn) btn.className = (k === sub)
+                    ? 'px-4 py-2 rounded-xl text-xs font-black bg-black text-white whitespace-nowrap'
+                    : 'px-4 py-2 rounded-xl text-xs font-bold bg-neutral-100 text-neutral-600 whitespace-nowrap';
+            });
+
+            const container = document.getElementById('mypageSubContent');
+            if (sub === 'orders') {
+                container.innerHTML = state.orders.map(o => `
+                    <div class="border border-neutral-200 rounded-2xl p-4 space-y-2.5 bg-white">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-black">${o.date} · ${o.id}</span>
+                            <span class="font-black text-kream-green">${o.claimStatus || o.status}</span>
+                        </div>
+                        <div class="text-sm font-black">${o.name} · ${formatPrice(o.price)}</div>
+                        <div class="text-[11px] text-neutral-500 font-bold">결제수단: ${o.payMethod || '신용/체크카드'}</div>
+                        ${o.cardMsg ? `<div class="bg-rose-50 text-rose-900 text-[11px] p-2.5 rounded-xl">💌 동봉 메시지: “${o.cardMsg}”</div>` : ''}
+                        ${o.claimReason ? `<div class="bg-amber-50 text-amber-900 text-[11px] font-bold p-2.5 rounded-xl">📋 판매자 전달 사유: ${o.claimReason}</div>` : ''}
+                        <div class="pt-1 flex justify-end">
+                            <button type="button" onclick="openClaimReasonModal('${o.id}')" class="px-3.5 py-2 rounded-xl border border-neutral-300 text-xs font-black hover:bg-neutral-50">취소 / 반품 · 교환 신청</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else if (sub === 'referral') {
+                const shareUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(state.referralCode)}`;
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="border border-neutral-200 rounded-3xl p-5 bg-white space-y-4">
+                            <div class="space-y-1">
+                                <span class="inline-block bg-amber-100 text-amber-900 text-[10px] font-black px-2.5 py-0.5 rounded-full">추천인 혜택 · 무제한 적립</span>
+                                <h4 class="text-base font-black">친구 초대할 때마다 쿠폰 + 적립금!</h4>
+                                <p class="text-xs text-neutral-500">내 추천인 코드나 초대 링크로 친구가 가입하면 <strong>5,000원 할인 쿠폰 + 3,000P 적립금</strong>을 드립니다.</p>
+                            </div>
+                            <div class="bg-neutral-50 border border-neutral-200 rounded-2xl p-3.5 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="text-[10px] text-neutral-400 font-bold">나의 고유 추천인 코드</div>
+                                        <div class="text-base font-black tracking-wider text-black">${state.isLoggedIn ? state.referralCode : '로그인 후 자동 발급'}</div>
+                                    </div>
+                                    <button type="button" onclick="copyMyReferralCode()" class="px-3.5 py-2 rounded-xl bg-black text-white text-xs font-black hover:bg-neutral-800">코드 복사</button>
+                                </div>
+                                <div class="border-t border-neutral-200 pt-2 flex items-center justify-between gap-2">
+                                    <div class="text-[11px] text-neutral-500 truncate flex-1">${state.isLoggedIn ? shareUrl : '전용 초대 링크가 생성됩니다'}</div>
+                                    <button type="button" onclick="copyMyReferralLink()" class="px-3 py-1.5 rounded-lg border border-neutral-300 bg-white text-[11px] font-black hover:bg-neutral-100 shrink-0">링크 복사</button>
+                                </div>
+                            </div>
+                            <button type="button" onclick="simulateFriendInviteSuccess()" class="w-full py-3 rounded-xl bg-neutral-900 text-kakao-yellow text-xs font-black hover:bg-black transition">
+                                ⚡ 친구 초대 가입 시뮬레이션 (+5,000원 쿠폰 &amp; +3,000P 즉시 받기)
+                            </button>
+                        </div>
+
+                        <div class="border border-neutral-200 rounded-3xl p-5 bg-white flex flex-col justify-between space-y-4">
+                            <div class="space-y-3">
+                                <div class="space-y-1">
+                                    <span class="inline-block bg-emerald-100 text-emerald-900 text-[10px] font-black px-2.5 py-0.5 rounded-full">피추천인 혜택</span>
+                                    <h4 class="text-base font-black">추천인 코드 / 초대 링크 등록하기</h4>
+                                    <p class="text-xs text-neutral-500">친구에게 받은 추천 코드나 초대 링크를 입력하면 즉시 사용 가능한 <strong>5,000원 할인 쿠폰</strong>이 발급됩니다.</p>
+                                </div>
+                                ${state.appliedReferralCode
+                                    ? `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs font-black text-emerald-900">✓ 추천인 코드 [${state.appliedReferralCode}] 적용 완료 · 5,000원 쿠폰 지급됨</div>`
+                                    : `<div class="flex gap-2">
+                                        <input type="text" id="referralInputBox" placeholder="추천인 코드 또는 초대 링크 입력" class="flex-1 border border-neutral-200 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-black">
+                                        <button type="button" onclick="applyFriendReferralCode()" class="px-4 py-2.5 rounded-xl bg-black text-white text-xs font-black hover:bg-neutral-800 shrink-0">쿠폰 받기</button>
+                                    </div>`
+                                }
+                            </div>
+
+                            <div class="border-t border-neutral-100 pt-3 space-y-2">
+                                <div class="flex items-center justify-between text-xs font-black">
+                                    <span>나의 친구 초대 리워드 내역</span>
+                                    <span class="text-kream-green">총 ${state.referralHistory.length}명 초대 성공</span>
+                                </div>
+                                <div class="space-y-1.5 max-h-36 overflow-y-auto">
+                                    ${state.referralHistory.map(h => `
+                                        <div class="flex items-center justify-between bg-neutral-50 rounded-xl px-3 py-2 text-[11px]">
+                                            <span class="font-bold text-neutral-700">${h.friendName}님 가입 완료 <span class="text-neutral-400">(${h.date})</span></span>
+                                            <span class="font-black text-kream-green">${h.reward}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (sub === 'wishlist') {
+                const list = PRODUCTS.filter(p => state.wishlist.includes(p.id));
+                container.innerHTML = list.length
+                    ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">${list.map(p => createProductCardHTML(p)).join('')}</div>`
+                    : `<div class="py-10 text-center text-xs text-neutral-400">저장된 관심상품이 없습니다.</div>`;
+            } else if (sub === 'recent') {
+                const list = state.recentViewed.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
+                container.innerHTML = list.length
+                    ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">${list.map(p => createProductCardHTML(p)).join('')}</div>`
+                    : `<div class="py-10 text-center text-xs text-neutral-400">최근 본 상품이 없습니다.</div>`;
+            } else if (sub === 'inquiries') {
+                container.innerHTML = state.inquiries.length
+                    ? state.inquiries.map(inq => `
+                        <div class="border border-neutral-200 rounded-2xl p-4 space-y-1.5 bg-white text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2 py-0.5 rounded bg-neutral-100 font-black">${inq.category}</span>
+                                <span class="text-kream-green font-black">접수완료 · ${inq.date}</span>
+                            </div>
+                            <div class="font-black text-sm pt-1">${inq.title}</div>
+                            <p class="text-neutral-600 leading-relaxed">${inq.content}</p>
+                        </div>
+                    `).join('')
+                    : `<div class="py-10 text-center text-xs text-neutral-400 space-y-3">
+                        <div>접수된 1:1 문의 내역이 없습니다.</div>
+                        <button type="button" onclick="openConciergeModal()" class="px-4 py-2 rounded-xl bg-black text-white font-black">1:1 문의 접수하기</button>
+                    </div>`;
+            } else if (sub === 'trials') {
+                const list = TRIAL_CAMPAIGNS.filter(c => state.appliedTrials.includes(c.id));
+                container.innerHTML = list.length
+                    ? list.map(c => `<div class="border border-neutral-200 rounded-2xl p-4 text-xs font-black flex items-center justify-between"><span>${c.brand} · ${c.title}</span><span class="text-kream-green">응모 완료</span></div>`).join('')
+                    : `<div class="py-10 text-center text-xs text-neutral-400">응모한 무료 체험단 내역이 없습니다.</div>`;
+            } else if (sub === 'reviews') {
+                container.innerHTML = `
+                    <form onsubmit="submitMyReview(event)" class="border border-neutral-200 rounded-2xl p-5 space-y-3 bg-white">
+                        <div class="text-sm font-black">✍️ 선물 후기 작성 (정회원 작성 시 +2,000P 즉시 적립)</div>
+                        <select id="myReviewProductSelect" class="w-full border border-neutral-200 rounded-xl px-3 py-2.5 text-xs font-bold">
+                            ${PRODUCTS.map(p => `<option value="${p.id}">${p.brand} - ${p.name}</option>`).join('')}
+                        </select>
+                        <textarea id="myReviewTextInput" rows="3" placeholder="선물 포장 퀄리티와 받는 분의 반응을 공유해 주세요!" class="w-full border border-neutral-200 rounded-xl p-3 text-xs"></textarea>
+                        <button type="submit" class="bg-black text-white text-xs font-black px-5 py-3 rounded-xl">후기 등록하고 적립금 받기</button>
+                    </form>
+                `;
+            }
+        }
+
+        function submitMyReview(e) {
+            e.preventDefault();
+            if (!state.isLoggedIn) {
+                showToast('후기 작성 및 포인트 적립은 정회원 로그인 후 가능합니다.');
+                openAuthModal('login');
+                return;
+            }
+            const pid = Number(document.getElementById('myReviewProductSelect').value);
+            const text = document.getElementById('myReviewTextInput').value.trim();
+            if (!text) {
+                showToast('후기 내용을 입력해 주세요.');
+                return;
+            }
+            const prod = PRODUCTS.find(p => p.id === pid) || PRODUCTS[0];
+            state.styleReviews.unshift({ id: Date.now(), user: state.userName, productName: prod.name, likes: 1, liked: false, content: text, img: prod.img });
+            state.points += 2000;
+            updateHeaderBadges();
+            renderMypage();
+            showToast('🎉 선물 후기가 STYLE 피드에 등록되고 2,000P가 적립되었습니다!');
+        }
+
+        function openClaimReasonModal(orderId) {
+            state.activeClaimOrderId = orderId;
+            selectClaimType('반품');
+            document.getElementById('claimReasonSelect').value = '상품 파손 및 선물 패키지 훼손';
+            handleClaimReasonChange();
+            document.getElementById('claimReasonModal').classList.remove('hidden');
+        }
+
+        function closeClaimReasonModal() {
+            document.getElementById('claimReasonModal').classList.add('hidden');
+        }
+
+        function selectClaimType(type) {
+            state.activeClaimType = type;
+            ['반품', '교환', '취소'].forEach(t => {
+                const btn = document.getElementById(`claimType-${t}`);
+                if (btn) btn.className = (t === type) ? 'py-2 rounded-xl bg-black text-white' : 'py-2 rounded-xl bg-neutral-100 text-neutral-600';
+            });
+        }
+
+        function handleClaimReasonChange() {
+            const val = document.getElementById('claimReasonSelect').value;
+            document.getElementById('claimCustomReasonInput').classList.toggle('hidden', val !== '기타');
+        }
+
+        function submitClaimReason() {
+            const sel = document.getElementById('claimReasonSelect').value;
+            const custom = document.getElementById('claimCustomReasonInput').value.trim();
+            const finalReason = sel === '기타' ? `기타: ${custom || '상세 사유 기재'}` : sel;
+
+            const order = state.orders.find(o => o.id === state.activeClaimOrderId);
+            if (order) {
+                order.claimStatus = `${state.activeClaimType} 접수완료`;
+                order.claimReason = `[${state.activeClaimType}] ${finalReason}`;
+            }
+            closeClaimReasonModal();
+            renderMypage();
+            showToast(`판매자에게 [${state.activeClaimType}] 사유가 전달되어 접수되었습니다.`);
+        }
+
+        // ==========================================
+        // 11. 약관 모달 & 고객센터 1:1 문의 모달
+        // ==========================================
+        function openPolicyModal(title, body) {
+            document.getElementById('policyModalTitle').textContent = title;
+            document.getElementById('policyModalBody').textContent = body;
+            document.getElementById('policyModal').classList.remove('hidden');
+        }
+
+        function closePolicyModal() {
+            document.getElementById('policyModal').classList.add('hidden');
+        }
+
+        function renderConciergeLog() {
+            const log = document.getElementById('conciergeChatLog');
+            if (!log) return;
+            if (!state.inquiries.length) {
+                log.innerHTML = `<div class="bg-neutral-50 border border-neutral-200 rounded-xl p-3 text-neutral-500 text-[11px]">접수된 1:1 문의 내역이 없습니다.</div>`;
+                return;
+            }
+            log.innerHTML = state.inquiries.map(inq => `
+                <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-3 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black text-black bg-white border border-neutral-200 px-2 py-0.5 rounded-md">${inq.category}</span>
+                        <span class="text-[10px] font-bold text-kream-green">접수완료 · ${inq.date}</span>
+                    </div>
+                    <div class="text-xs font-black text-black pt-0.5">${inq.title}</div>
+                    <p class="text-[11px] text-neutral-600 leading-relaxed">${inq.content}</p>
+                </div>
+            `).join('');
+        }
+
+        function openConciergeModal() {
+            renderConciergeLog();
+            document.getElementById('conciergeModal').classList.remove('hidden');
+        }
+
+        function closeConciergeModal() {
+            document.getElementById('conciergeModal').classList.add('hidden');
+        }
+
+        function handleConciergeSubmit(e) {
+            e.preventDefault();
+            const category = document.getElementById('inquiryCategorySelect')?.value || '기타 문의';
+            const titleInput = document.getElementById('inquiryTitleInput');
+            const contentInput = document.getElementById('conciergeInput');
+
+            const title = titleInput?.value.trim();
+            const content = contentInput?.value.trim();
+            if (!title || !content) {
+                showToast('문의 제목과 내용을 모두 입력해 주세요.');
+                return;
+            }
+
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+            state.inquiries.unshift({ category, title, content, date: dateStr });
+
+            titleInput.value = '';
+            contentInput.value = '';
+            renderConciergeLog();
+            if (state.currentTab === 'mypage' && state.mypageSubTab === 'inquiries') renderMypage();
+            showToast('1:1 문의가 정상 접수되었습니다. 마이페이지 문의 내역에서도 확인 가능합니다.');
+        }
+
+        // ==========================================
+        // 12. 초기 실행
+        // ==========================================
+        window.onload = function () {
+            updateHeroSlide();
+            updateHeaderBadges();
+            renderProducts();
+            renderRecentViewedWidget();
+        };
+    </script>
+</body>
+</html>
